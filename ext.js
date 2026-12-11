@@ -141,12 +141,12 @@ function renderExt(B,ctx){renderWidgets(ctx);renderWx();renderGoals();
   const tn=trainNext();if(S.food&&tn&&days(tn.date)===0)B.push(['b','dumbbell',`<b>Training heute ${tn.time}</b> – Ganzkörper ${S.train.next||'A'}`,'essen']);
   const g=golfDays().filter(x=>x.s>=75&&days(x.t)<=2)[0];if(g)B.push(['gr','flag',`<b>Golfwetter ${days(g.t)===0?'heute':days(g.t)===1?'morgen':fd(g.t,{weekday:'long'})}</b> – ${Math.round(g.mx)}°, kaum Regen`,'wx']);
   const k=ymd(ctx.t0),c=S.shifts[k];if(WX&&c&&SH[c].s){const hw=hourAt(k,SH[c].s.slice(0,2));if(hw&&hw.p>=50&&ctx.n.getHours()<+SH[c].s.slice(0,2))B.push(['a','umbrella',`Regen zur Schicht (${hw.p}%) – Jacke einpacken`,'wx'])}
-  checkNoti(ctx)}
+  checkNoti(ctx);if(typeof renderExt2==='function')renderExt2(B,ctx)}
 // Briefing-Link 'wx'
 $('brief').addEventListener('click',e=>{const li=e.target.closest('[data-go="wx"]');if(li){e.stopImmediatePropagation();$('wxCard').scrollIntoView({behavior:'smooth'})}},true);
 // Rubrik Essen-Tab: Training-Ansicht aus Briefing
 addEventListener('hashchange',()=>{window.scrollTo(0,0)});
 
 /* ---------- Start ---------- */
-route();render();setInterval(render,20000);loadWx();setInterval(()=>loadWx(),30*60e3);
+setInterval(render,20000);loadWx();setInterval(()=>loadWx(),30*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();loadWx()}});

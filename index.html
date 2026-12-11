@@ -224,6 +224,12 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
   .trips{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 }
 
+
+.wg.trd{grid-column:1/-1;min-height:118px;background:var(--card);color:var(--ink)}.wg.trd .wt{color:var(--mut)}.wg.trd.up .wv{color:var(--grn)}.wg.trd.dn .wv{color:var(--red)}.wg.trd .ws{color:var(--mut)}
+.tps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tp2{font-size:13px;font-weight:600;padding:3px 9px;border-radius:8px;background:var(--card2)}.tp2.up{color:var(--grn)}.tp2.dn{color:var(--red)}
+.zlink{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;margin-top:12px;padding:12px;border-radius:16px;background:var(--card2);color:var(--ink);text-decoration:none}.zlink .gi{width:44px;height:44px;border-radius:12px;display:grid;place-content:center;color:#fff}.zlink small{display:block;color:var(--mut);font-size:13px}.zlink b{font-weight:600}.chev{color:var(--dim);font-size:24px}
+.inst{display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center}.inst img{border-radius:12px}.inst small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.inst b{font-weight:600}
+@media(min-width:900px){.wg.trd{grid-column:auto/span 4}}
 </style>
 </head>
 <body>
@@ -245,6 +251,7 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 <symbol id="i-piggy" viewBox="0 0 24 24"><path d="M19 10c0-3.3-3.1-6-7-6S5 6.7 5 10c0 1.9 1 3.6 2.6 4.7L7 19h3l.5-2h3l.5 2h3l-.6-4.3C18 13.6 19 11.9 19 10zM5 10H3M15 8h.01"/></symbol>
 <symbol id="i-dumbbell" viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></symbol>
 <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 1 10 10H2A10 10 0 0 1 12 2zM12 12v7a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v13M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
 </defs></svg>
 <div class="app">
@@ -252,6 +259,7 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 <section class="view on" id="v-heute">
   <div class="hd top"><div><div class="caps" id="date"></div><h1 id="greet">Hallo</h1><span id="clock" hidden></span></div><button class="round" id="setBtn" aria-label="Einstellungen"><svg class="ic"><use href="#i-gear"/></svg></button></div>
   <div class="hero" id="hero"><span class="lbl">Als Nächstes</span><div class="nt" id="nextT">Nichts geplant</div><div class="nw" id="nextW">Tippe auf + und trag deinen ersten Termin ein.</div><span class="cd" id="nextC" hidden></span></div>
+  <div id="instSlot"></div>
   <div class="widgets" id="widgets"></div>
   <div class="cols"><div class="col">
   <div class="card"><h2>Dein Briefing</h2><ul class="brief" id="brief"></ul></div>
@@ -279,7 +287,7 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 </section>
 
 <section class="view" id="v-reisen">
-  <div class="hd"><div><div class="mut">Urlaub planen</div><h1>Reisen</h1></div><button class="mini" id="tripAdd">+ Reise</button></div>
+  <div class="hd"><div><div class="caps">Urlaub planen</div><h1>Reisen</h1></div><button class="mini" id="tripAdd">+ Reise</button></div>
   <div class="trips" id="trips"></div>
 </section>
 
@@ -323,7 +331,9 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 </section>
 
 <section class="view" id="v-liste">
-  <div class="hd"><div><div class="mut">Nicht vergessen</div><h1>Liste</h1></div></div>
+  <div class="hd"><div><div class="caps">Nicht vergessen</div><h1>Liste</h1></div></div>
+  <div class="card"><h2>Einkaufszettel <button type="button" class="ghost mini" id="zShare">Teilen</button></h2><form class="quick" id="zf"><input id="zI" placeholder="Milch, Brot, Duschgel …" required><button>+</button></form><div id="zettel" style="margin-top:6px"></div></div>
+  <h2 style="margin:6px 2px -4px">Aufgaben</h2>
   <div class="card"><form class="quick" id="tdf"><input id="tdI" placeholder="Was steht an? z. B. Auto TÜV bis 20.12." required><button>+</button></form>
     <ul class="list" id="todo" style="margin-top:6px"></ul>
     <button type="button" class="ghost mini" id="doneT" hidden style="margin-top:10px"></button></div>
@@ -388,6 +398,10 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
     <label>Dein Name<input id="nm" placeholder="Johannes"></label>
     <label>Ort fürs Wetter<span class="quick"><input id="loc" placeholder="Nürnberg"><button type="button" class="ghost" id="locB">Suchen</button></span></label>
     <div class="trow"><span><b>Erinnerungen</b><small>Schicht, Termine, Einkauf, Training – solange die App geöffnet ist</small></span><button type="button" class="ghost mini" id="notiB">Aktivieren</button></div>
+    <div class="card" style="background:var(--card);display:grid;gap:10px"><b style="font-size:17px">Sync &amp; Trading-Bot</b><small class="mut" style="font-size:13px">Gleiche Daten auf Handy und PC und Tagesgewinn deines Alpaca-Bots – über deinen eigenen Cloudflare-Server.</small>
+      <label>Server-Adresse<input id="syU" inputmode="url" placeholder="https://mein-tag.DEINNAME.workers.dev"></label>
+      <label>Geheimer Code<span class="quick"><input id="syT" placeholder="mind. 20 Zeichen"><button type="button" class="ghost" id="syGen">Neu</button><button type="button" class="ghost" id="syCopy">Kopieren</button></span></label>
+      <button type="button" id="sySave">Verbinden</button><small class="mut" id="syncSt" style="font-size:13px"></small></div>
     <button type="button" class="ghost" id="shIcs">Schichten in Handy-Kalender (mit Wecker-Erinnerung)</button>
     <p class="mut" style="margin:0">Deine Daten bleiben nur auf diesem Gerät. Mit einer Sicherung kannst du sie auf ein anderes Gerät mitnehmen.</p>
     <button type="button" class="ghost" id="exp">Sicherung herunterladen</button>
@@ -404,5 +418,6 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 
 <script src="core.js"></script>
 <script src="ext.js"></script>
+<script src="ext2.js"></script>
 </body>
 </html>

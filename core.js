@@ -16,7 +16,7 @@ let S={name:'',events:[],todos:[],money:[],bills:[],trips:[],budget:0,food:null,
 const SH={F:{n:'Frühschicht',k:'Früh',s:'06:00',e:'14:45'},T:{n:'Tagschicht',k:'Tag',s:'07:30',e:'16:15'},S:{n:'Spätschicht',k:'Spät',s:'13:15',e:'22:00'},X:{n:'Frei',k:'Frei'}};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.shifts=S.shifts||{};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern nicht möglich (privater Modus?)')}render()};
+let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern nicht möglich (privater Modus?)')}render()};
 
 let tT;function toast(m,undo){clearTimeout(tT);document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';const sp=document.createElement('span');sp.textContent=m;t.append(sp);
   if(undo){const b=document.createElement('button');b.textContent='Rückgängig';b.onclick=()=>{undo();t.remove()};t.append(b)}document.body.append(t);tT=setTimeout(()=>t.remove(),4500)}
