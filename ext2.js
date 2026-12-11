@@ -67,5 +67,11 @@ function renderExt2(B,ctx){renderZettel();
   if(TR&&!TR.err&&Math.abs(TR.dayPL)>=1)B.push([TR.dayPL>=0?'gr':'a','trend',`Trading-Bot heute <b>${TR.dayPL>=0?'+':''}${TR.dayPL.toFixed(2).replace('.',',')} $</b>`,'']);
   const zo=S.shopX.filter(x=>!x.d).length;if(zo)B.push(['b','cart',`${zo} Sache${zo>1?'n':''} auf dem Einkaufszettel`,'liste'])}
 
+
+/* ---------- Import per Link (#import=…) ---------- */
+(function(){const h=location.hash;if(!h.startsWith('#import='))return;try{const b=h.slice(8).replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(decodeURIComponent(escape(atob(b))));let n=0;
+  (j.trips||[]).forEach(t=>{if(S.trips.some(x=>x.name===t.name&&x.from===t.from))return;const k=t.kind||'golf';
+    S.trips.push({id:uid(),name:t.name,from:t.from||'',to:t.to||'',budget:t.budget||'',kind:k,note:t.note||'',pack:[...PACK.basis,...(PACK[k]||[])].map(x=>({t:x,d:false})),todo:TODO.map(([x,b])=>({t:x,before:b,d:(t.done||[]).some(d=>x.toLowerCase().includes(d))}))});n++});
+  save();history.replaceState(null,'','#reisen');setTimeout(()=>toast(n?n+' Reise'+(n>1?'n':'')+' aus deinen Mails angelegt':'Reisen waren schon angelegt'),400)}catch(e){history.replaceState(null,'','#reisen');setTimeout(()=>toast('Import-Link ungültig'),400)}})();
 route();render();pull().then(()=>loadTrade());setInterval(()=>loadTrade(),5*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();loadTrade()}});
