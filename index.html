@@ -257,6 +257,11 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 .ms{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--sep)}.ms:last-of-type{border:0}.ms b{font-weight:600;font-size:15px}.ms small{display:block;color:var(--mut);font-size:13px}
 .msi{width:36px;height:36px;align-self:center;border-radius:10px;display:grid;place-content:center;color:#fff;background:var(--tint)}.msi.bill{background:var(--org)}.msi.trip{background:var(--teal)}.msi.event{background:var(--pur)}.msi.urg{background:var(--red)}.msi .ic{width:18px;height:18px}
 .msb{display:flex;gap:6px;align-items:center}.msb .mini{min-width:40px;padding:0 12px}
+.ob .obh{text-align:center;display:grid;justify-items:center;gap:6px;margin-bottom:6px}.ob .obh h3{font:700 24px var(--fd);margin:0}.obi{font-size:44px}
+.obdots{display:flex;gap:6px;justify-content:center;margin-bottom:14px}.obdots i{width:7px;height:7px;border-radius:4px;background:var(--dim)}.obdots i.on{width:20px;background:var(--ink)}
+.obw{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.obw b{font-size:15px}
+.obg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.obd{min-height:62px;padding:4px 0;border-radius:12px;display:grid;gap:2px;background:rgba(255,255,255,.08);color:var(--ink)}.obd small{font-size:11px;color:var(--mut)}.obd span{font-weight:700;font-size:13px}
+.obd.F{background:var(--org)}.obd.T{background:#0a84ff}.obd.S{background:var(--pur)}.obd.X{background:#2c6e3f}.obd.F small,.obd.T small,.obd.S small,.obd.X small{color:rgba(255,255,255,.85)}
 </style>
 <link rel="stylesheet" href="theme.css?v=15">
 </head>
@@ -454,6 +459,10 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
   <form class="form" id="frF"><label>Name<input id="frN" required></label><div class="g2"><label>Geburtstag<input id="frB" type="date"></label><label>Handy (für WhatsApp)<input id="frP" type="tel" placeholder="0171 …"></label></div>
   <label>Geschenkidee<input id="frG" placeholder="z. B. Golfbälle, Konzertticket"></label><label>Notizen<textarea id="frNo"></textarea></label><button>Speichern</button><button type="button" class="ghost" id="frDel" hidden>Löschen</button></form></div></div>
 
+<div class="sheet" id="shOb" role="dialog" aria-modal="true" aria-label="Einrichtung"><div class="card ob">
+  <div class="obdots" id="obDots"></div><div id="obBody" class="form"></div>
+  <div class="g2" style="margin-top:16px"><button type="button" class="ghost" id="obBack">Zurück</button><button type="button" id="obNext">Weiter</button></div></div></div>
+
 <div class="sheet" id="shSet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="card">
   <h2>Einstellungen<button type="button" class="x" data-close>✕</button></h2>
   <div class="form">
@@ -465,6 +474,7 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
       <label>Geheimer Code<span class="quick"><input id="syT" placeholder="mind. 20 Zeichen"><button type="button" class="ghost" id="syGen">Neu</button><button type="button" class="ghost" id="syCopy">Kopieren</button></span></label>
       <button type="button" id="sySave">Verbinden</button><small class="mut" id="syncSt" style="font-size:13px"></small></div>
     <label>Gmail (Google Client-ID)<span class="quick"><input id="gmCid" placeholder="…apps.googleusercontent.com"><button type="button" class="ghost" id="gmSave">OK</button></span></label>
+    <button type="button" class="ghost" id="obRedo">Einrichtung neu starten</button>
     <button type="button" class="ghost" id="shIcs">Schichten in Handy-Kalender (mit Wecker-Erinnerung)</button>
     <p class="mut" style="margin:0">Deine Daten bleiben nur auf diesem Gerät. Mit einer Sicherung kannst du sie auf ein anderes Gerät mitnehmen.</p>
     <button type="button" class="ghost" id="exp">Sicherung herunterladen</button>
@@ -488,5 +498,6 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 <script src="ext6.js?v=14"></script>
 <script src="ext7.js?v=15"></script>
 <script src="ext8.js?v=16"></script>
+<script src="ext9.js?v=17"></script>
 </body>
 </html>
