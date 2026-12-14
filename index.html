@@ -230,6 +230,9 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 .zlink{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;margin-top:12px;padding:12px;border-radius:16px;background:var(--card2);color:var(--ink);text-decoration:none}.zlink .gi{width:44px;height:44px;border-radius:12px;display:grid;place-content:center;color:#fff}.zlink small{display:block;color:var(--mut);font-size:13px}.zlink b{font-weight:600}.chev{color:var(--dim);font-size:24px}
 .inst{display:grid;grid-template-columns:52px 1fr auto auto;gap:12px;align-items:center}.inst img{border-radius:12px}.inst small{display:block;color:var(--mut);font-size:13px;margin-top:2px}.inst b{font-weight:600}
 @media(min-width:900px){.wg.trd{grid-column:auto/span 4}}
+.dsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dsum div{background:var(--card2);border-radius:14px;padding:10px 12px;display:grid}.dsum span{font-size:12px;color:var(--mut)}.dsum b{font:700 19px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dp{border-top:.5px solid var(--sep);padding-top:10px;margin-top:10px}.dp:first-child{border:0;margin-top:0}.dph{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}.dph small{display:block;color:var(--mut);font-size:13px}.dph b{font-weight:600}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-content:center;color:#fff;font-weight:700;font-size:15px}.dp .list{margin-left:52px}.dp .list>li{padding:9px 0}
 </style>
 </head>
 <body>
@@ -283,6 +286,14 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
   <div class="card"><h2>Sparziele <button type="button" class="ghost mini" id="goalAdd">+ Ziel</button></h2>
     <form class="form" id="goalF" hidden style="margin-bottom:14px"><label>Wofür?<input id="gN" required placeholder="z. B. Glasgow, Eigenkapital Wohnung"></label><div class="g2"><label>Ziel €<input id="gT" type="number" min="1" inputmode="numeric" required></label><label>Pro Monat €<input id="gM" type="number" min="0" inputmode="numeric"></label></div><button>Ziel anlegen</button></form>
     <div id="goals"></div></div>
+  <div class="card"><h2>Schulden <button type="button" class="ghost mini" id="dAdd">+ Eintrag</button></h2>
+    <div class="dsum"><div><span>Bekomme ich</span><b id="dIn" style="color:var(--grn)">0 €</b></div><div><span>Schulde ich</span><b id="dOut" style="color:var(--red)">0 €</b></div><div><span>Bilanz</span><b id="dBal">0 €</b></div></div>
+    <form class="form" id="dF" hidden style="margin:12px 0">
+      <div class="segc" id="dSeg"><button type="button" data-d="in" class="on">Jemand schuldet mir</button><button type="button" data-d="out">Ich schulde jemandem</button></div>
+      <div class="g2"><label>Wer?<input id="dP" required placeholder="z. B. Max"></label><label>Betrag €<input id="dA" inputmode="decimal" required></label></div>
+      <div class="g2"><label>Wofür?<input id="dN" placeholder="Pizza, Tankfüllung …"></label><label>Bis wann?<input id="dDue" type="date"></label></div>
+      <button id="dSave">Eintragen – bekomme ich</button></form>
+    <div id="debts" style="margin-top:8px"></div><button type="button" class="ghost mini" id="dDone" hidden style="margin-top:8px"></button></div>
   <div class="card"><h2>Wofür das Geld weggeht</h2><div class="cats" id="cats"></div></div></div></div>
 </section>
 
@@ -419,5 +430,6 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 <script src="core.js"></script>
 <script src="ext.js"></script>
 <script src="ext2.js"></script>
+<script src="ext3.js"></script>
 </body>
 </html>
