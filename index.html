@@ -233,6 +233,18 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 .dsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.dsum div{background:var(--card2);border-radius:14px;padding:10px 12px;display:grid}.dsum span{font-size:12px;color:var(--mut)}.dsum b{font:700 19px var(--fd);font-variant-numeric:tabular-nums;white-space:nowrap}
 .dp{border-top:.5px solid var(--sep);padding-top:10px;margin-top:10px}.dp:first-child{border:0;margin-top:0}.dph{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center}.dph small{display:block;color:var(--mut);font-size:13px}.dph b{font-weight:600}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-content:center;color:#fff;font-weight:700;font-size:15px}.dp .list{margin-left:52px}.dp .list>li{padding:9px 0}
+.ask{cursor:pointer;display:grid;gap:12px;padding:14px 16px}.askin{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:14px;padding:12px 14px;color:var(--mut);font-size:16px}
+.sp4{background:linear-gradient(135deg,#0a84ff,#bf5af2,#ff375f);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.chips2{display:flex;gap:8px;overflow-x:auto;margin:0 -4px;padding:0 4px}.chips2 button{flex:none;min-height:34px;padding:0 14px;font-size:14px;font-weight:500;border-radius:17px;background:color-mix(in srgb,var(--tint) 10%,transparent);color:var(--tint)}
+.aib{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,#0a84ff,#bf5af2,#ff375f) border-box;border:1.5px solid transparent}
+.sheet>.card.chat{display:flex;flex-direction:column;height:88vh;max-height:88vh;overflow:hidden}.log{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 12px}
+.msg{max-width:84%;padding:10px 14px;border-radius:20px;font-size:16px;line-height:1.4;animation:pop2 .25s}.msg.ai{background:var(--card);align-self:flex-start;border-bottom-left-radius:6px}.msg.me{background:var(--tint);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}.msg.err{color:var(--red)}
+@keyframes pop2{from{opacity:0;transform:translateY(6px)}}.acts{display:flex;flex-direction:column;gap:4px;margin-top:8px}.acts span{font-size:13px;font-weight:600;color:var(--grn)}
+.typing{display:flex;gap:4px;padding:14px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--dim);animation:blink 1.2s infinite}.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}@keyframes blink{50%{opacity:.3}}
+#chatF input{border-radius:22px}#chatF button{border-radius:50%;width:48px;min-width:48px;padding:0;font-size:20px}
+.eq{height:110px;position:relative;margin:14px 0 6px}.eq svg{width:100%;height:100%}.eq .sm{position:absolute;right:0;top:-2px;font-size:13px}
+.tbars{display:flex;gap:3px;height:70px;align-items:stretch}.tb{flex:1;position:relative;background:var(--card2);border-radius:3px}.tb i{position:absolute;left:0;right:0;border-radius:3px;max-height:50%}
+.tag{font-size:13px;font-weight:600}
 </style>
 </head>
 <body>
@@ -262,6 +274,9 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 <section class="view on" id="v-heute">
   <div class="hd top"><div><div class="caps" id="date"></div><h1 id="greet">Hallo</h1><span id="clock" hidden></span></div><button class="round" id="setBtn" aria-label="Einstellungen"><svg class="ic"><use href="#i-gear"/></svg></button></div>
   <div class="hero" id="hero"><span class="lbl">Als Nächstes</span><div class="nt" id="nextT">Nichts geplant</div><div class="nw" id="nextW">Tippe auf + und trag deinen ersten Termin ein.</div><span class="cd" id="nextC" hidden></span></div>
+  <div class="card ask" id="askBar"><div class="askin"><span class="sp4">✦</span><span>Frag deinen Assistenten …</span></div>
+    <div class="chips2"><button type="button" data-q="Was steht heute und morgen an?">Was steht an?</button><button type="button" data-q="Wann habe ich die nächsten Tage frei?">Wann hab ich frei?</button><button type="button" data-q="Wie viel habe ich diesen Monat ausgegeben und wofür?">Ausgaben?</button><button type="button" data-q="Wie lief mein Trading-Bot diese Woche?">Trading?</button></div></div>
+  <div class="card aib" id="aiBrief" hidden><h2><span id="aiBriefH">Dein Briefing</span><span class="sp4">✦</span></h2><div id="aiBriefT" class="mut" style="color:var(--ink);font-size:16px;line-height:1.5"></div></div>
   <div id="instSlot"></div>
   <div class="widgets" id="widgets"></div>
   <div class="cols"><div class="col">
@@ -277,6 +292,7 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
     <div class="row"><button type="button" class="ghost" id="bSet">Monatsbudget festlegen</button></div>
     <form class="quick row" id="bf" hidden><input id="bI" type="number" min="0" inputmode="numeric" placeholder="€ pro Monat"><button>OK</button></form></div>
   <div class="kpi"><div><b id="kIn">0 €</b><span>Einnahmen</span></div><div><b id="kOut">0 €</b><span>Ausgaben</span></div><div><b id="kOpen">0 €</b><span>offen</span></div></div>
+  <div class="card" id="trCard"></div>
   <div class="card"><button class="scanbtn" id="scanB"><svg class="ic"><use href="#i-scan"/></svg> Rechnung scannen</button><input type="file" id="scanF" accept="image/*" hidden>
     <div class="prog" id="prog" hidden><i id="progI"></i></div><p class="mut" id="scanMsg" hidden></p></div>
   <div class="cols"><div class="col">
@@ -403,6 +419,11 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
   <div class="g2" style="margin-top:14px"><button type="button" class="ghost" id="shCopy">Woche in nächste kopieren</button><button type="button" id="shDone">Fertig</button></div>
 </div></div>
 
+<div class="sheet" id="shChat" role="dialog" aria-modal="true" aria-label="Assistent"><div class="card chat">
+  <h2><span><span class="sp4">✦</span> Assistent</span><span style="display:flex;gap:8px"><button type="button" class="ghost mini" id="chatClr">Neu</button><button type="button" class="x" data-close>✕</button></span></h2>
+  <div id="chatLog" class="log"></div>
+  <form class="quick" id="chatF"><input id="chatI" placeholder="z. B. Max schuldet mir 20 € für Pizza" autocomplete="off"><button aria-label="Senden">↑</button></form></div></div>
+
 <div class="sheet" id="shSet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="card">
   <h2>Einstellungen<button type="button" class="x" data-close>✕</button></h2>
   <div class="form">
@@ -431,5 +452,6 @@ label{font-size:13px;font-weight:500;color:var(--mut);display:grid;gap:6px}
 <script src="ext.js"></script>
 <script src="ext2.js"></script>
 <script src="ext3.js"></script>
+<script src="ext4.js"></script>
 </body>
 </html>
