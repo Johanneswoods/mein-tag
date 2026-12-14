@@ -38,10 +38,13 @@ async function push(){if(!syncOn()||syncing)return;syncing=true;const ts=Date.no
   if(r.status===409){await pull()}else if(r.ok){localStorage.setItem('meintag.ts',ts);syncState('Synchronisiert '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))}else syncState(r.status===401?'Code falsch':'Fehler '+r.status)}catch(e){syncState('Server nicht erreichbar')}finally{syncing=false}}
 // jedes Speichern löst verzögert einen Upload aus
 const _save=save;save=function(){try{localStorage.setItem('meintag.ts',Date.now())}catch(e){}_save();clearTimeout(syncT);syncT=setTimeout(push,1500)};
-$('syU').value=S.sync.url||'';$('syT').value=S.sync.token||'';
+$('syU').value=S.sync.url||'https://mein-tag.johannnes-seidel.workers.dev';$('syT').value=S.sync.token||'';
 $('syGen').onclick=()=>{const a=new Uint8Array(24);crypto.getRandomValues(a);$('syT').value=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');toast('Code erstellt – genau diesen Code bei Cloudflare als APP_TOKEN eintragen')};
 $('syCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('syT').value);toast('Code kopiert')}catch(e){}};
-$('sySave').onclick=async()=>{S.sync={url:$('syU').value.trim(),token:$('syT').value.trim()};_save();if(!syncOn()){syncState('Adresse und Code (mind. 20 Zeichen) eintragen');return}syncState('Verbinde …');await pull();await push();loadTrade(true)};
+$('sySave').onclick=async()=>{let tk=$('syT').value.trim();if(tk.length<20){const a=new Uint8Array(24);crypto.getRandomValues(a);tk=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');$('syT').value=tk}
+  S.sync={url:($('syU').value.trim()||'https://mein-tag.johannnes-seidel.workers.dev').replace(/\/$/,''),token:tk};$('syU').value=S.sync.url;_save();syncState('Verbinde …');
+  try{const r=await fetch(S.sync.url+'/pair',{method:'POST',headers:{Authorization:'Bearer '+tk}});const j=await r.json().catch(()=>({}));if(r.status===409&&!j.ok){syncState('Server ist schon mit einem anderen Gerät gekoppelt – dort unter ⚙︎ „Kopieren“ und hier einfügen.');return}}catch(e){syncState('Server nicht erreichbar');return}
+  await pull();await push();loadTrade(true);if(typeof syncState==='function')syncState('Verbunden ✓');toast('Verbunden ✓')};
 
 /* ---------- Trading-Bot: Tagesgewinn ---------- */
 let TR=null;try{TR=JSON.parse(localStorage.getItem('meintag.tr')||'null')}catch(e){}
