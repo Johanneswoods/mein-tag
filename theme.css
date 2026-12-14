@@ -71,3 +71,35 @@ body.calm #cBrief>h2{display:none}body.calm #cBrief{padding-top:6px}
 body.calm .rings svg{width:120px;height:120px}body.calm .rings{grid-template-columns:120px 1fr}
 
 body.calm .xtra,body.calm #trCard{display:none!important}
+/* ===== Premium-Ebene ===== */
+#aurora{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main,nav,.hd,#v-heute,section{position:relative;z-index:1}
+.card{transform:perspective(900px) rotateX(var(--rx,0)) rotateY(var(--ry,0));transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .4s;
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.14)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 -1px 0 rgba(0,0,0,.25) inset,0 18px 40px -18px rgba(0,0,0,.55)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.16),transparent 45%)}
+.card.tilt{transition:transform .12s ease-out;box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 30px 60px -22px rgba(0,0,0,.7)!important}.card.tilt::after{opacity:1}
+.card:active{transform:perspective(900px) scale(.985)}
+@keyframes rise{from{opacity:0;transform:perspective(900px) translateY(18px) rotateX(8deg) scale(.98)}to{opacity:1;transform:perspective(900px)}}
+.in{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+/* Orb */
+#orb{width:112px;height:112px;position:relative;margin:4px auto 6px;translate:calc(var(--px,0)*-14px) calc(var(--py,0)*-10px);animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px)}}
+#orb .ob{position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,#c9e4ff 8%,#5aa9ff 28%,#5b3df5 62%,#1a0f4a 100%);
+  box-shadow:inset -10px -14px 30px rgba(0,0,0,.45),inset 8px 10px 22px rgba(255,255,255,.35),0 0 50px rgba(110,140,255,.55),0 20px 40px -10px rgba(40,20,120,.8)}
+#orb .og{position:absolute;inset:14px;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,255,255,.35),transparent 30%);opacity:.5;animation:spin 8s linear infinite}
+#orb .or{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);box-shadow:0 0 12px rgba(150,180,255,.5)}
+#orb .r1{transform:rotateX(72deg) rotateZ(0);animation:o1 10s linear infinite}#orb .r2{inset:-8px;border-color:rgba(255,190,240,.25);transform:rotateX(70deg) rotateY(28deg);animation:o2 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes o1{to{transform:rotateX(72deg) rotateZ(360deg)}}@keyframes o2{to{transform:rotateX(70deg) rotateY(28deg) rotateZ(-360deg)}}
+body[data-sky=day] #orb .ob{background:radial-gradient(circle at 32% 28%,#fff 0,#fff6c9 10%,#ffc74a 34%,#ff7a2f 70%,#8a2a00 100%);box-shadow:inset -10px -14px 30px rgba(0,0,0,.3),0 0 60px rgba(255,190,80,.7)}
+body[data-sky=dawn] #orb .ob,body[data-sky=dusk] #orb .ob{background:radial-gradient(circle at 32% 28%,#fff 0,#ffd6c2 10%,#ff8a6b 34%,#b0418f 70%,#2a0a3a 100%);box-shadow:inset -10px -14px 30px rgba(0,0,0,.4),0 0 60px rgba(255,120,120,.6)}
+body[data-sky=rain] #orb .ob{background:radial-gradient(circle at 32% 28%,#fff 0,#dfe9f2 10%,#8fa6bb 40%,#3d4f62 80%,#121a22 100%);box-shadow:inset -10px -14px 30px rgba(0,0,0,.45),0 0 40px rgba(160,190,220,.45)}
+/* Typo & Ringe */
+.hero .cd{font-weight:150!important;background:linear-gradient(180deg,#fff 30%,rgba(255,255,255,.55));-webkit-background-clip:text;background-clip:text;color:transparent!important;font-variant-numeric:tabular-nums;text-shadow:none;filter:drop-shadow(0 6px 24px rgba(120,160,255,.35))}
+.hero .nt{letter-spacing:-.01em}
+.rings svg{filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+nav.tabs,nav{-webkit-backdrop-filter:blur(30px) saturate(180%)!important;backdrop-filter:blur(30px) saturate(180%)!important;background:rgba(14,16,28,.55)!important;border-top:1px solid rgba(255,255,255,.1)!important;z-index:20!important}
+button.blue,.btn-p{box-shadow:0 8px 24px -8px rgba(10,132,255,.8),inset 0 1px 0 rgba(255,255,255,.3)}
+@media (prefers-reduced-motion:reduce){#orb,#orb *{animation:none!important}.card{transform:none!important}}
