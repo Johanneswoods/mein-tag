@@ -8,14 +8,14 @@
   const ST=Array.from({length:140},()=>({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()}));
   let px=0,py=0,tx=0,ty=0;addEventListener('pointermove',e=>{tx=e.clientX/W-.5;ty=e.clientY/H-.5},{passive:true});
   addEventListener('deviceorientation',e=>{if(e.gamma!=null){tx=Math.max(-.5,Math.min(.5,e.gamma/60));ty=Math.max(-.5,Math.min(.5,(e.beta-45)/90))}},{passive:true});
-  let last=0;const frame=t=>{if(!RM)requestAnimationFrame(frame);if(t-last<33)return;last=t;px+=(tx-px)*.05;py+=(ty-py)*.05;
+  let last=0;const frame=t=>{if(!RM)requestAnimationFrame(frame);if(document.hidden||t-last<40)return;last=t;px+=(tx-px)*.05;py+=(ty-py)*.05;
     const sky=document.body.dataset.sky||'night',P=PAL[sky]||PAL.night;g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
     for(const b of B){const x=(b.x+Math.sin(t*b.s+b.p)*.18-px*.15)*W,y=(b.y+Math.cos(t*b.s*1.3+b.p)*.1-py*.1)*H,R=b.r*Math.max(W,H)*.6;
       const gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,P[b.c]+'38');gr.addColorStop(1,P[b.c]+'00');g.fillStyle=gr;g.fillRect(0,0,W,H)}
     if(sky==='night'||sky==='dusk'){g.fillStyle='#fff';for(const s of ST){s.z-=.0006;if(s.z<=.02){s.z=1;s.x=Math.random()*2-1;s.y=Math.random()*2-1}
       const k=.5/s.z,x=W/2+(s.x-px*.3)*k*W*.5,y=H*.35+(s.y-py*.3)*k*H*.35;if(x<0||x>W||y<0||y>H)continue;g.globalAlpha=Math.min(1,(1-s.z)*1.2)*.8;const r=(1-s.z)*1.6;g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1}
     g.globalCompositeOperation='source-over';
-    document.documentElement.style.setProperty('--px',px.toFixed(3));document.documentElement.style.setProperty('--py',py.toFixed(3))};requestAnimationFrame(frame);
+    const ob=$('orb');if(ob)ob.style.translate=(px*-14).toFixed(1)+'px '+(py*-10).toFixed(1)+'px'};requestAnimationFrame(frame);
   /* 2 · 3D-Orb über dem Countdown */
   const hero=$('hero');if(hero&&!$('orb')){const o=document.createElement('div');o.id='orb';o.innerHTML='<i class="ob"></i><i class="og"></i><b class="or r1"></b><b class="or r2"></b>';hero.prepend(o)}
   /* 3 · Glas-Karten mit Tiefe: Neigung + Lichtreflex (Maus), Drück-Effekt (Touch) */
