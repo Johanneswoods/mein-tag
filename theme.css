@@ -70,3 +70,4 @@ body.calm .brief li:nth-child(n+4){display:none}body.calm #briefMore{display:non
 body.calm #cBrief>h2{display:none}body.calm #cBrief{padding-top:6px}
 body.calm .rings svg{width:120px;height:120px}body.calm .rings{grid-template-columns:120px 1fr}
 
+body.calm .xtra,body.calm #trCard{display:none!important}
