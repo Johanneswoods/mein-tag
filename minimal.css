@@ -1,0 +1,21 @@
+/* Minimal – schlicht, ruhig, edel */
+:root{--bg:#000;--c1:#141416;--c2:#1f1f22;--t1:#f5f5f7;--t2:rgba(245,245,247,.55);--ln:rgba(255,255,255,.07)}
+html,body{background:#000!important}
+body::before,body::after,#aurora,#orb,.sky,.art,.ill,.wx-art,.hero svg,.hero img{display:none!important}
+body{--sky:#000!important;color:var(--t1)}
+.app,main,section.view{background:transparent!important}
+.card{background:var(--c1)!important;border:0!important;box-shadow:none!important;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:20px!important;animation:none!important}
+.card::after{display:none!important}
+.card h2,.card h3{color:var(--t2)!important;font-weight:500!important;letter-spacing:.02em;border:0!important}
+.card hr,.card .sep{border-color:var(--ln)!important}
+.hero{padding-top:28px!important}
+.hero .lbl{color:var(--t2)!important;font-size:13px!important;letter-spacing:.08em;text-transform:uppercase!important}
+.hero .nt{font-weight:500!important;font-size:24px!important}
+.hero .nw{color:var(--t2)!important;border:0!important}
+.hero .cd{font:100 76px/1 var(--fd)!important;background:none!important;color:var(--t1)!important;filter:none!important;letter-spacing:-.03em!important;-webkit-background-clip:initial!important;background-clip:initial!important}
+.rings svg,.rings svg circle{filter:none!important}
+nav,nav.tabs{background:rgba(0,0,0,.85)!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important;border-top:1px solid var(--ln)!important}
+button.blue,.btn-p{box-shadow:none!important}
+input,select,textarea{background:var(--c2)!important;border:0!important}
+.round,#setBtn,#aiBtn{background:var(--c1)!important;box-shadow:none!important}
+.in{animation:fade .35s ease both!important}@keyframes fade{from{opacity:0}to{opacity:1}}
