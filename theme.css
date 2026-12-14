@@ -63,3 +63,10 @@ button.round{background:rgba(255,255,255,.14);color:#fff}
 .chips2 button{background:rgba(255,255,255,.12);color:#fff}
 .day{border-color:var(--sep)}.list>li{background:transparent}
 .toast{background:rgba(40,40,44,.9);color:#fff}
+/* Ruhige Ansicht */
+body.calm #askBar,body.calm #instSlot,body.calm #widgets,body.calm #cDay,body.calm #cWeek,body.calm #wxCard,body.calm .wg.trd{display:none!important}
+body.calm #v-heute .cols{grid-template-columns:1fr!important}
+body.calm .brief li:nth-child(n+4){display:none}body.calm #briefMore{display:none}
+body.calm #cBrief>h2{display:none}body.calm #cBrief{padding-top:6px}
+body.calm .rings svg{width:120px;height:120px}body.calm .rings{grid-template-columns:120px 1fr}
+
