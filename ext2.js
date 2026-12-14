@@ -73,8 +73,12 @@ function renderExt2(B,ctx){renderZettel();
 
 /* ---------- Import per Link (#import=…) ---------- */
 (function(){const h=location.hash;if(!h.startsWith('#import='))return;try{const b=h.slice(8).replace(/-/g,'+').replace(/_/g,'/');const j=JSON.parse(decodeURIComponent(escape(atob(b))));let n=0;
+  if(j.settings){Object.assign(S,j.settings.root||{});S.plan=Object.assign(S.plan||{},j.settings.plan||{})}
+  if(j.food){const f=j.food;f.w0=f.w0||f.w;f.start=f.start||ymd(today());S.food=f;S.food.plan=makePlan(f,Date.now());n++}
+  (j.goals||[]).forEach(g=>{if(!S.goals.some(x=>x.name===g.name)){S.goals.push(Object.assign({id:uid(),saved:0},g));n++}});
+  if(j.settings||j.food)n=n||1;
   (j.trips||[]).forEach(t=>{if(S.trips.some(x=>x.name===t.name&&x.from===t.from))return;const k=t.kind||'golf';
     S.trips.push({id:uid(),name:t.name,from:t.from||'',to:t.to||'',budget:t.budget||'',kind:k,note:t.note||'',pack:[...PACK.basis,...(PACK[k]||[])].map(x=>({t:x,d:false})),todo:TODO.map(([x,b])=>({t:x,before:b,d:(t.done||[]).some(d=>x.toLowerCase().includes(d))}))});n++});
-  save();history.replaceState(null,'','#reisen');setTimeout(()=>toast(n?n+' Reise'+(n>1?'n':'')+' aus deinen Mails angelegt':'Reisen waren schon angelegt'),400)}catch(e){history.replaceState(null,'','#reisen');setTimeout(()=>toast('Import-Link ungültig'),400)}})();
+  save();history.replaceState(null,'',j.food||j.settings?'#heute':'#reisen');setTimeout(()=>toast(n?'Übernommen ✓':'War schon alles da'),400)}catch(e){history.replaceState(null,'','#reisen');setTimeout(()=>toast('Import-Link ungültig'),400)}})();
 route();render();pull().then(()=>loadTrade());setInterval(()=>loadTrade(),5*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){pull();loadTrade()}});

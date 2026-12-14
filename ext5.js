@@ -2,7 +2,7 @@
 S.plan=S.plan||{commute:30,sleep:8};let planDay=0;
 const tm=s=>{const[h,m]=s.split(':').map(Number);return h*60+m},ts=n=>{n=((n%1440)+1440)%1440;return pad(Math.floor(n/60))+':'+pad(n%60)};
 const SHT={F:{s:'06:00',e:'14:45'},T:{s:'07:30',e:'16:15'},S:{s:'13:15',e:'22:00'}};
-function wakeFor(c){const cm=S.plan.commute;if(c==='F'||c==='T')return tm(SHT[c].s)-cm-45;return c==='S'?tm('08:30'):tm('08:30')}
+function wakeFor(c){const cm=S.plan.commute;if(c==='F'||c==='T')return tm(SHT[c].s)-(S.plan.wakeBefore||cm+45);return tm('08:30')}
 function buildPlan(off){const d=new Date(today());d.setDate(d.getDate()+off);const k=ymd(d),c=S.shifts[k]||'X',d2=new Date(d);d2.setDate(d2.getDate()+1);const cn=S.shifts[ymd(d2)]||'X';
   const cm=S.plan.commute,B=[],add=(t,ic,l,sub,cls)=>B.push({t:typeof t==='number'?t:tm(t),ic,l,sub:sub||'',cls:cls||''});
   const MTc=(typeof MT!=='undefined'&&MT[c])||['09:00','13:00','16:00','19:00','21:30'];
@@ -10,10 +10,10 @@ function buildPlan(off){const d=new Date(today());d.setDate(d.getDate()+off);con
   // Essen
   const meals=S.food&&S.food.plan?(()=>{const di=Math.round((d-pD(S.food.plan.start))/864e5);const dd=S.food.plan.days[Math.max(0,Math.min(6,di))];return dd?dd.ids.map(i=>RC[i][0]):null})():null;
   const ml=['Frühstück','Mittagessen','Snack','Abendessen','Spät-Snack'];
-  [0,1,2,3,4].forEach(i=>{if(!S.food&&(i===2||i===4))return;add(MTc[i],'food',ml[i],meals?meals[i]:'',i===1||i===3?'':'dim')});
+  [0,1,2,3,4].forEach(i=>{if(!S.food&&(i===2||i===4))return;let t=tm(MTc[i]);if(i===0&&t<wake){t=SHT[c]?tm(SHT[c].s)+150:wake+10}add(t,'food',ml[i]+(i===0&&SHT[c]&&t>tm(SHT[c].s)?' (Pause)':''),meals?meals[i]:'',i===1||i===3?'':'dim')});
   // Schicht
   if(SHT[c]){const st=tm(SHT[c].s),en=tm(SHT[c].e);const hw=typeof hourAt==='function'?hourAt(k,SHT[c].s.slice(0,2)):null;
-    add(st-cm,'car','Losfahren zur '+SH[c].n,hw?hw.t+'°'+(hw.p>=40?' · Regen '+hw.p+'% – Jacke!':''):'');add(st,'clock',SH[c].n,SHT[c].s+'–'+SHT[c].e,'shift');add(en+cm,'home','Feierabend – zuhause','')}
+    add(Math.max(st-cm,wake+(S.plan.wakeBefore&&S.plan.wakeBefore<=cm?0:10)),'car','Losfahren zur '+SH[c].n,hw?hw.t+'°'+(hw.p>=40?' · Regen '+hw.p+'% – Jacke!':''):'');add(st,'clock',SH[c].n,SHT[c].s+'–'+SHT[c].e,'shift');add(en+cm,'home','Feierabend – zuhause','')}
   // Training
   const tr=typeof trainSlots==='function'?trainSlots().find(x=>x.date===k):null;if(tr){let tt=tm(tr.time);S.events.filter(e=>e.date===k&&e.start).forEach(e=>{const es=tm(e.start),ee=e.end?tm(e.end):es+60;if(tt<ee&&tt+60>es)tt=ee+30});add(tt,'dumbbell','Training: Ganzkörper '+(S.train.next||'A'),'ca. 50 Min.'+(tt!==tm(tr.time)?' · wegen Termin verschoben':''),'hl')}
   // Golf bei gutem Wetter an freien Tagen
