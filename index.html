@@ -64,6 +64,23 @@ section{animation:in .35s both}
 .rit{background:var(--c1);border-radius:22px;padding:18px 20px;margin-top:12px}
 .rit p{color:var(--t2);font-size:15px;margin-bottom:12px}.rit .row{display:flex;gap:8px;flex-wrap:wrap}
 .rit button{background:var(--c2);border-radius:99px;padding:9px 15px;font-size:14px}
+.mo{background:var(--c1);border-radius:18px;margin-bottom:10px;overflow:hidden;transition:opacity .3s}
+.mo>button{display:flex;width:100%;align-items:center;gap:12px;padding:15px 16px;text-align:left}
+.mo .ic{width:34px;height:34px;border-radius:11px;background:var(--c2);display:grid;place-items:center;font-size:17px;flex:none}
+.mo .tt{flex:1;font-size:16px}.mo .tt small{display:block;color:var(--t3);font-size:13px;margin-top:1px}
+.mo .tm{color:var(--t3);font-size:13px;font-variant-numeric:tabular-nums}
+.mo .bd{padding:0 16px 16px 62px;color:var(--t2);font-size:15px}
+.mo.past{opacity:.4}.mo.ok .ic{background:rgba(95,211,138,.15);color:var(--ok)}.mo.cur{box-shadow:inset 0 0 0 1px rgba(255,184,107,.35)}
+.bd ul{list-style:none;margin:8px 0}.bd li{padding:5px 0;display:flex;gap:10px;align-items:center;color:var(--t1)}
+.bd li .q{color:var(--t3);margin-left:auto;font-size:14px}.bd li.x{color:var(--t3);text-decoration:line-through}
+.bd p{margin:6px 0}.cb{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--t3);flex:none}.bd li.x .cb{background:var(--ok);border-color:var(--ok)}
+.act{display:inline-block;margin-top:10px;background:var(--t1);color:#000;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:500}
+.act.sec{background:var(--c2);color:var(--t1)}
+.now .bd{padding:12px 0 0;color:var(--t2);font-size:15px}
+.ai li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--ln)}.ai li:last-child{border:0}.ai{list-style:none}
+.ai .ic{font-size:20px;width:28px;flex:none}.ai .tx{flex:1;font-size:16px}.ai .tx small{display:block;color:var(--t2);font-size:14px;margin-top:2px}
+.ai .act{margin-top:8px;padding:7px 13px;font-size:13px}
+.shg{color:var(--t3);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:16px 0 4px}
 </style></head><body>
 <div class="w">
 <header><span id="date"></span><button class="dot" id="me" aria-label="Einstellungen"></button></header>
@@ -72,19 +89,19 @@ section{animation:in .35s both}
   <p class="say" id="say"></p>
   <div class="now" id="now"></div>
   <div id="rit"></div>
-  <div class="lab">Dein Tag</div><ul class="tl" id="tl"></ul>
+  <div class="lab">Dein Tag</div><div id="tl"></div>
   <div class="lab">Zu erledigen</div><ul class="do" id="do"></ul>
 </section>
 
 <section id="v-woche" hidden>
   <p class="say" id="sayW"></p>
   <ul class="wk" id="wk"></ul>
-  <div class="lab">Einkauf am Montag</div><ul class="do" id="shop"></ul>
+  <div class="lab">Einkaufszettel für Montag</div><div id="shop"></div>
 </section>
 
 <section id="v-ich" hidden>
   <p class="say" id="sayI"></p>
-  <div class="st" id="st"></div>
+  <ul class="ai" id="st"></ul>
   <a class="lnk" href="klassisch.html">Alle Details in der klassischen Ansicht →</a>
 </section>
 </div>
@@ -92,6 +109,7 @@ section{animation:in .35s both}
 <div class="ask"><div id="ans"></div><form id="f"><input id="q" placeholder="Sag Mila was …" autocomplete="off" enterkeyhint="send"><button type="button" class="mic" id="mic" hidden>🎙</button><button class="go" aria-label="Senden">↑</button></form></div>
 <nav><button data-v="heute" class="on">Heute</button><button data-v="woche">Woche</button><button data-v="ich">Ich</button></nav>
 
+<script src="rc.js"></script>
 <script>
 /* ---------- Daten (dieselben wie die klassische App) ---------- */
 const K='meintag.v1',$=id=>document.getElementById(id);
@@ -122,18 +140,48 @@ function gymDays(ref){const d=new Date(ref),mon=addD(d,-((d.getDay()+6)%7)),days
 /* ---------- Der Tagesplan – Schicht ist das Rückgrat ---------- */
 function plan(ds){const sh=shiftOf(ds),it=[],ev=S.events.filter(e=>e.date===ds).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
   let wake=sh?toM(SH[sh].s)-commute()-wakeBefore():8*60+30;if(sh==='S')wake=8*60+30;
-  it.push({m:wake,t:'Aufstehen',d:sh&&sh!=='S'?wakeBefore()+' Min. bis du los musst':''});
-  it.push({m:wake+15,t:'Frühstück',d:'groß essen – du willst zunehmen'});
+  it.push({m:wake,k:'up',t:'Aufstehen',d:sh&&sh!=='S'?wakeBefore()+' Min. bis du los musst':''});
+  it.push({m:wake+15,t:'Frühstück',k:0});
   const gym=gymDays(ds).includes(ds);
-  if(sh){const s=toM(SH[sh].s),e=toM(SH[sh].e);it.push({m:s-commute(),t:'Losfahren',d:'Essen für die Pause einpacken'});it.push({m:s,t:SH[sh].n,d:SH[sh].s+'–'+SH[sh].e,w:1,end:e});
-    if(sh==='S'){it.push({m:12*60,t:'Mittagessen',d:'vor der Schicht'});if(gym)it.push({m:10*60,t:'Gym',d:'1 Std. · danach Shake'})}
-    else{it.push({m:e+commute()+15,t:'Mittag / Snack',d:'nach der Schicht'});if(gym)it.push({m:e+commute()+90,t:'Gym',d:'1 Std. · danach Shake'});it.push({m:19*60,t:'Abendessen',d:''})}}
-  else{it.push({m:13*60,t:'Mittagessen',d:''});if(gym)it.push({m:15*60+30,t:'Gym',d:'1 Std. · danach Shake'});it.push({m:19*60,t:'Abendessen',d:''})}
-  ev.forEach(e=>it.push({m:e.start?toM(e.start):9*60,t:e.t,d:[e.start&&e.end?e.start+'–'+e.end:'',e.loc].filter(Boolean).join(' · '),w:1,ev:1}));
+  if(sh){const s=toM(SH[sh].s),e=toM(SH[sh].e);it.push({m:s-commute(),t:'Losfahren',k:'go'});it.push({m:s+240,t:'Pause',k:2,d:'Snack essen'});it.push({m:s,t:SH[sh].n,d:SH[sh].s+'–'+SH[sh].e,w:1,end:e,k:'sh'});
+    if(sh==='S'){it.push({m:19*60,t:'Abendessen',k:3,d:'in der Pause'});it.push({m:12*60,t:'Mittagessen',k:1});if(gym)it.push({m:10*60,t:'Gym',k:'gym'})}
+    else{it.push({m:e+commute()+15,t:'Mittagessen',k:1});if(gym)it.push({m:e+commute()+90,t:'Gym',k:'gym'});it.push({m:19*60+30,t:'Abendessen',k:3})}}
+  else{it.push({m:13*60,t:'Mittagessen',k:1});it.push({m:16*60+30,t:'Snack',k:2});if(gym)it.push({m:15*60,t:'Gym',k:'gym'});it.push({m:19*60,t:'Abendessen',k:3})}
+  ev.forEach(e=>it.push({k:'ev',m:e.start?toM(e.start):9*60,t:e.t,d:[e.start&&e.end?e.start+'–'+e.end:'',e.loc].filter(Boolean).join(' · '),w:1,ev:1}));
   const tom=ymd(addD(new Date(ds),1)),ts=shiftOf(tom);let sleep=23*60;
   if(ts&&ts!=='S'){const tw=toM(SH[ts].s)-commute()-wakeBefore();sleep=tw-8*60+1440}
-  it.push({m:Math.min(sleep,24*60+30),t:'Schlafen',d:ts?'morgen '+SH[ts].n+' ab '+SH[ts].s:'8 Std. Schlaf'});
+  it.push({m:Math.min(sleep,24*60+30),t:'Schlafen',k:'sl',d:ts?'morgen '+SH[ts].n+' ab '+SH[ts].s:'8 Std. Schlaf'});
   return it.sort((a,b)=>a.m-b.m)}
+
+
+/* ---------- Konkrete Inhalte: Essen, Training, Packliste ---------- */
+const IC={0:'🥣',1:'🍛',2:'🥜',3:'🍽',gym:'🏋️',go:'🎒',sl:'🌙',up:'☀️',sh:'💼',ev:'📅'};
+function mon(d){const x=new Date(ymd(d));x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function meals(ds){const fp=S.food&&S.food.plan;if(fp&&fp.start&&fp.days){const i=Math.round((new Date(ds)-new Date(fp.start))/864e5);if(i>=0&&i<7)return fp.days[i]}
+  const i=(new Date(ds).getDay()+6)%7,w=Math.floor(new Date(ds)/6048e5),ix=t=>RC.map((r,j)=>r[1]===t?j:-1).filter(j=>j>=0),B=ix('b'),M=ix('m'),Sn=ix('s');
+  return{ids:[B[(i+w)%B.length],M[(i+w)%M.length],Sn[(i+w)%Sn.length],M[(i+w+3)%M.length],Sn[(i+w+2)%Sn.length]],sc:1.15}}
+const fqS=(q,u)=>u==='Stk'?Math.ceil(q)+' Stk':u==='ml'?(q>=900?(Math.ceil(q/500)/2).toLocaleString('de-DE')+' l':Math.ceil(q/50)*50+' ml'):(q>=900?(Math.ceil(q/250)/4).toLocaleString('de-DE')+' kg':Math.ceil(q/50)*50+' g');
+const fq=(q,u)=>u==='Stk'?(Math.ceil(q*2)/2).toLocaleString('de-DE')+' Stk':(q>=100?Math.round(q/10)*10:Math.round(q))+' '+u;
+const dn=ds=>(S.mila.done=S.mila.done||{},S.mila.done[ds]=S.mila.done[ds]||{});
+function nextW(){return S.train.next||'A'}
+function detail(p,ds){const D=dn(ds);
+  if(typeof p.k==='number'){const m=meals(ds),r=RC[m.ids[p.k]];if(!r)return'';const sc=m.sc||1;
+    return`<p style="color:var(--t1);font-weight:500">${r[0]}</p><ul>${r[5].map(x=>`<li>${x[0]}<span class="q">${fq(x[1]*sc,x[2])}</span></li>`).join('')}</ul><p>${r[6]}</p><p style="color:var(--t3);font-size:13px">ca. ${Math.round(r[2]*sc)} kcal · ${Math.round(r[3]*sc)} g Eiweiß</p>${D[p.t]?'':`<button class="act" data-ok="${p.t}">Gegessen</button>`}`}
+  if(p.k==='gym'){const w=D.gym||nextW(),kg=S.train.kg||{};return`<p style="color:var(--t1);font-weight:500">Training ${w} · ca. 60 Min.</p><ul>${TP[w].map(([n,se,re,def],i)=>`<li data-ex="${i}" class="${(D['ex'+i])?'x':''}"><span class="cb"></span>${n}<span class="q">${se}×${re} · ${kg[n]??def} kg</span></li>`).join('')}</ul><p>Schaffst du alle Wiederholungen, nimm beim nächsten Mal 2,5 kg mehr. Danach Shake trinken.</p>${D.gymDone?'':`<button class="act" data-gym="${w}">Training fertig</button>`}`}
+  if(p.k==='go'){const L=['Arbeitskleidung','Essen für die Pause','Schlüssel & Geldbeutel','Handy-Ladekabel','Kopfhörer'];return`<ul>${L.map((x,i)=>`<li data-pk="${i}" class="${D['pk'+i]?'x':''}"><span class="cb"></span>${x}</li>`).join('')}</ul>`}
+  if(p.k==='sl'){const tom=ymd(addD(new Date(ds),1)),P2=plan(tom),up=P2.find(x=>x.k==='up');return`<p>Wecker auf <b style="color:var(--t1)">${hm(up.m)}</b> stellen. Handy 30 Min. vorher weglegen.</p>${shiftOf(tom)&&shiftOf(tom)!=='S'?'<p>Tasche für morgen jetzt schon packen.</p>':''}`}
+  if(p.k==='up')return`<p>Ein großes Glas Wasser trinken, dann gleich frühstücken.</p>`;
+  if(p.k==='sh')return`<p>${p.d}. In der Pause deinen Snack essen.</p>`;
+  return p.d?`<p>${p.d}</p>`:''}
+function bindDetail(root,ds){root.querySelectorAll('[data-ok]').forEach(b=>b.onclick=e=>{e.stopPropagation();dn(ds)[b.dataset.ok]=1;save();draw()});
+  root.querySelectorAll('[data-ex]').forEach(li=>li.onclick=e=>{e.stopPropagation();const D=dn(ds);D['ex'+li.dataset.ex]=!D['ex'+li.dataset.ex];li.classList.toggle('x');save()});
+  root.querySelectorAll('[data-pk]').forEach(li=>li.onclick=e=>{e.stopPropagation();const D=dn(ds);D['pk'+li.dataset.pk]=!D['pk'+li.dataset.pk];li.classList.toggle('x');save()});
+  root.querySelectorAll('[data-gym]').forEach(b=>b.onclick=e=>{e.stopPropagation();const D=dn(ds),w=b.dataset.gym;D.gym=w;D.gymDone=1;S.train.log=S.train.log||{};if(Array.isArray(S.train.log))S.train.log.push(ds);else S.train.log[ds]=w;S.train.next=w==='A'?'B':'A';save();show('Stark! Training '+w+' eingetragen. Nächstes Mal: '+S.train.next+'.');draw()})}
+let openK=null;
+function moments(P,ds,n,cur,nx){const D=dn(ds);
+  $('tl').innerHTML=P.map((p,i)=>{const past=(p.end||p.m+45)<=n,ok=D[p.t]||(p.k==='gym'&&D.gymDone),isN=p===(cur||nx),op=openK===i;
+    return`<div class="mo ${past&&!isN?'past':''} ${ok?'ok':''} ${isN?'cur':''}" data-i="${i}"><button><span class="ic">${ok?'✓':IC[p.k]||'•'}</span><span class="tt">${p.t}${typeof p.k==='number'&&RC[meals(ds).ids[p.k]]?`<small>${RC[meals(ds).ids[p.k]][0]}</small>`:p.k==='gym'?`<small>Training ${D.gym||nextW()}</small>`:p.d&&p.k!=='sh'?`<small>${p.d}</small>`:''}</span><span class="tm">${hm(p.m)}</span></button>${op?`<div class="bd">${detail(p,ds)}</div>`:''}</div>`}).join('');
+  $('tl').querySelectorAll('.mo').forEach(el=>{el.querySelector('button').onclick=()=>{const i=+el.dataset.i;openK=openK===i?null:i;moments(P,ds,n,cur,nx)};bindDetail(el,ds)})}
 
 /* ---------- Was ist offen ---------- */
 function open(){const td=ymd(nowD()),lim=ymd(addD(nowD(),3)),L=[];
@@ -165,11 +213,9 @@ function draw(){const d=nowD(),td=ymd(d),n=nowM(),P=plan(td);
   $('say').innerHTML=sayToday(P);
   /* Jetzt / als Nächstes */
   const cur=P.find(p=>p.w&&p.end&&p.m<=n&&n<p.end),nx=cur||P.find(p=>p.m>n);let nowH;
-  if(nx){const mins=(cur?cur.end:nx.m)-n,hh=Math.floor(mins/60),mm=mins%60;
-    const af=cur&&P.find(p=>p.m>=cur.end);const prep=cur?(af?'Danach: '+af.t+' um '+hm(af.m)+'.':''):nx.t==='Schlafen'?'Handy weg, Wecker stellen, Tasche für morgen packen.':nx.t==='Losfahren'?'Arbeitskleidung, Essen, Schlüssel, Kopfhörer.':nx.t==='Gym'?'Trainingssachen, Wasser, Shake nach dem Training.':/Früh|Tag|Spät/.test(nx.t)?'Pausenbrot dabei? Losfahren um '+hm(nx.m-commute())+'.':nx.d||'';
-    nowH=`<div class="k">${cur?'Gerade':'Als Nächstes'} · ${cur?'noch':'in'}</div><div class="t">${nx.t}</div><div class="s">${cur?'bis '+hm(cur.end):hm(nx.m)+' Uhr'}${nx.d&&!cur?' · '+nx.d:''}</div><div class="cd">${hh?hh+' h ':''}${pad(mm)} min</div>${prep?`<div class="prep">${prep}</div>`:''}`}
-  else nowH='<div class="t">Nichts mehr heute.</div><div class="s">Genieß den Abend.</div>';
-  $('now').innerHTML=nowH;
+  if(nx){const mins=(cur?cur.end:nx.m)-n,hh=Math.floor(mins/60),mm=mins%60,when=cur?'noch '+(hh?hh+' Std. ':'')+mm+' Min.':mins<=1?'jetzt':'in '+(hh?hh+' Std. ':'')+mm+' Min.';
+    nowH=`<div class="k">${cur?'Gerade':'Als Nächstes'} · ${when}</div><div class="t">${nx.t}</div><div class="bd">${detail(nx,td)}</div>`}
+  $('now').innerHTML=nowH;bindDetail($('now'),td);
   /* Ritual: Abend-Check */
   const op=open(),h=d.getHours();
   $('rit').innerHTML=h>=19&&op.some(o=>o.k==='t'&&o.o<=td)?`<div class="rit"><p>Abend-Check: ${op.filter(o=>o.k==='t'&&o.o<=td).length} Sache(n) noch offen. Abhaken oder auf morgen schieben?</p><div class="row"><button id="allTom">Alles auf morgen</button></div></div>`:
@@ -177,7 +223,7 @@ function draw(){const d=nowD(),td=ymd(d),n=nowM(),P=plan(td);
   if($('allTom'))$('allTom').onclick=()=>{op.filter(o=>o.k==='t'&&o.o<=td).forEach(o=>{S.todos.find(y=>y.id===o.id).due=ymd(addD(d,1))});save();draw()};
   if($('okM'))$('okM').onclick=()=>{localStorage.setItem('mila.m.'+td,1);draw()};
   /* Timeline */
-  $('tl').innerHTML=P.map(p=>{const past=(p.end||p.m+30)<=n,c=p===cur||(!cur&&p===nx);return`<li class="${past?'past':''} ${c?'cur':''} ${p.w?'w':''}"><span class="h">${hm(p.m)}</span><span class="x">${p.t}${p.d?`<small>${p.d}</small>`:''}</span></li>`}).join('');
+  moments(P,td,n,cur,nx);
   /* To-do */
   $('do').innerHTML=op.length?op.map((o,i)=>`<li data-i="${i}"><button class="ck" aria-label="Erledigt"></button><span class="tx">${o.t}${o.d?`<small>${o.d}</small>`:''}</span>${o.k==='t'?'<button class="mv">morgen</button>':''}</li>`).join(''):'<li class="empty">Alles erledigt. 🤍</li>';
   $('do').querySelectorAll('li[data-i]').forEach(li=>{const o=op[+li.dataset.i];li.querySelector('.ck').onclick=()=>{li.classList.add('gone');setTimeout(()=>{done(o);draw()},380)};const mv=li.querySelector('.mv');if(mv)mv.onclick=()=>later(o)});
@@ -190,18 +236,25 @@ function drawWeek(){const d=nowD(),G=[];let L='',shifts=0,gym=gymDays(d),evs=0;
   $('wk').innerHTML=L;
   const tr=S.trips.filter(t=>t.from&&t.from>=ymd(d)).sort((a,b)=>a.from.localeCompare(b.from))[0];
   $('sayW').innerHTML=`Diese Woche: <b>${shifts} Schichten</b>, ${evs?evs+' Termin'+(evs>1?'e':''):'keine Termine'}, 3× Gym.`+(tr?` <span class="m">${tr.name} in ${Math.round((new Date(tr.from)-new Date(ymd(d)))/864e5)} Tagen.</span>`:'');
-  const shop=[...S.shopX.filter(s=>!s.d).map(s=>s.t||s.text||s)].slice(0,12);
-  $('shop').innerHTML=shop.length?shop.map(s=>`<li><span class="ck"></span><span class="tx">${s}</span></li>`).join(''):'<li class="empty">Sag „Milch kaufen“ – dann landet es hier.</li>'}
+  const m0=mon(addD(d,((8-d.getDay())%7)||0)),wk=ymd(m0),agg={};
+  for(let i=0;i<7;i++){const ml=meals(ymd(addD(m0,i)));if(!ml)continue;[0,1,2,3].forEach(k=>{const r=RC[ml.ids[k]];if(r)r[5].forEach(([n,q,u,c])=>{const key=n+'|'+u;(agg[key]=agg[key]||{n,u,c,q:0}).q+=q*(ml.sc||1)})})}
+  const ck=(S.mila.shop=S.mila.shop||{})[wk]=S.mila.shop[wk]||{},grp={};Object.values(agg).forEach(x=>(grp[x.c]=grp[x.c]||[]).push(x));
+  const ex=S.shopX.filter(x=>!x.d);if(ex.length)grp['Extra']=ex.map(x=>({n:x.t,id:x.id}));
+  $('shop').innerHTML=`<p style="color:var(--t2);font-size:14px;margin-bottom:4px">Alles für dein Essen von Montag, ${m0.getDate()}.${m0.getMonth()+1}., bis Sonntag – plus deine Extras.</p>`+Object.entries(grp).map(([c,L])=>`<div class="shg">${c}</div><ul class="do">${L.map(x=>{const k=x.id||x.n+'|'+x.u;return`<li data-k="${k}" class="${ck[k]?'gone':''}" style="${ck[k]?'opacity:.35;transform:none':''}"><span class="ck"></span><span class="tx">${x.n}</span>${x.q?`<span class="pill">${fqS(x.q,x.u)}</span>`:''}</li>`}).join('')}</ul>`).join('');
+  $('shop').querySelectorAll('li[data-k]').forEach(li=>li.onclick=()=>{const k=li.dataset.k;ck[k]=!ck[k];const sx=S.shopX.find(y=>y.id===k);if(sx&&ck[k])sx.d=true;save();drawWeek()})}
 
-function drawMe(){const M=money(),w=S.weights.slice(-1)[0],goal=S.food&&S.food.g,tl=(S.train.log||[]).filter(x=>(x.date||x)>=ymd(addD(nowD(),-((nowD().getDay()+6)%7)))).length,
-  owe=S.debts.filter(x=>!x.paid),inn=owe.filter(x=>x.dir==='in').reduce((a,b)=>a+ +b.amount,0),out=owe.filter(x=>x.dir==='out').reduce((a,b)=>a+ +b.amount,0),gl=S.goals[0];
-  $('sayI').innerHTML=M.bud?`Du hast diesen Monat noch <b>${eur(M.rest)}</b> – also <b>${eur(M.perDay)}</b> pro Tag.`:'Sag mir dein Monatsbudget, dann behalte ich dein Geld im Blick.';
-  const cards=[[eur(M.out),'ausgegeben diesen Monat',M.bud?Math.min(1,M.out/M.bud):0],
-    [w?w.kg+' kg':'–',goal?'Ziel '+goal+' kg':'Gewicht',w&&goal?Math.max(0,Math.min(1,(w.kg-(S.food.w||w.kg))/((goal-(S.food.w||w.kg))||1))):0],
-    [tl+' / 3','Gym diese Woche',tl/3],
-    [gl?eur(gl.saved||0):'–',gl?gl.name:'Sparziel',gl&&gl.target?(gl.saved||0)/gl.target:0]];
-  if(inn||out)cards.push([eur(inn-out),inn-out>=0?'bekommst du noch':'schuldest du',0]);
-  $('st').innerHTML=cards.map(c=>`<div><div class="v">${c[0]}</div><div class="n">${c[1]}</div>${c[2]?`<div class="bar"><i style="width:${Math.round(c[2]*100)}%"></i></div>`:''}</div>`).join('')}
+function drawMe(){const M=money(),td=ymd(nowD()),w=S.weights.slice(-1)[0],goal=S.food&&S.food.g,A=[];
+  $('sayI').innerHTML=M.bud?(M.perDay>=0?`Heute kannst du noch entspannt <b>${eur(M.perDay)}</b> ausgeben.`:'Du bist diesen Monat schon über deinem Budget – heute lieber nichts kaufen.'):'Sag mir dein Monatsbudget, dann passe ich auf dein Geld auf.';
+  S.bills.filter(b=>!b.paid).sort((a,b)=>(a.due||'z').localeCompare(b.due||'z')).slice(0,3).forEach(b=>A.push(['💶',`${b.firma} bezahlen`,`${b.amount?eur(b.amount)+' · ':''}${b.due?rel(b.due):''}`,'Bezahlt',()=>{done({k:'b',id:b.id})}]));
+  const gl=S.goals[0],mk='sp'+td.slice(0,7);if(gl&&gl.monthly&&!(S.mila.done||{})[mk])A.push(['🐷',`${eur(gl.monthly)} auf „${gl.name}“ legen`,'Am besten direkt nach dem Gehalt – dann merkst du es nicht.','Erledigt',()=>{gl.saved=(+gl.saved||0)+gl.monthly;(S.mila.done=S.mila.done||{})[mk]=1}]);
+  const ago=w?Math.round((new Date(td)-new Date(w.date))/864e5):99;
+  if(ago>=7)A.push(['⚖️','Wiegen',w?`Zuletzt vor ${ago} Tagen. Morgens nach dem Aufstehen, vor dem Frühstück.`:'Morgens nach dem Aufstehen, vor dem Frühstück.','Eintragen',()=>{const v=parseFloat((prompt('Dein Gewicht in kg?')||'').replace(',','.'));if(v)S.weights.push({date:td,kg:v})}]);
+  if(goal&&w&&w.kg<goal)A.push(['🥛','Jeden Tag einen Masse-Shake','Milch, Haferflocken, Banane, Erdnussbutter – ca. 850 kcal extra. Am einfachsten, um zuzunehmen.',null]);
+  const g=gymDays(nowD()).filter(x=>x>=td)[0];if(g)A.push(['🏋️',`Nächstes Training: ${nextW()}`,g===td?'Heute – Details im Tagesplan.':'Am '+WDL[new Date(g).getDay()],null]);
+  S.debts.filter(x=>!x.paid).slice(0,3).forEach(x=>A.push(['🤝',x.dir==='in'?`${x.person} an ${eur(x.amount)} erinnern`:`${eur(x.amount)} an ${x.person} zurückzahlen`,x.note||'Noch offen',x.dir==='in'?'Bekommen':'Bezahlt',()=>{x.paid=true}]));
+  const tr=S.trips.filter(t=>t.from&&t.from>=td).sort((a,b)=>a.from.localeCompare(b.from))[0];if(tr){const dd=Math.round((new Date(tr.from)-new Date(td))/864e5);A.push(['✈️',tr.name,dd<=14?'Bald geht’s los – Packliste in der klassischen Ansicht.':`In ${dd} Tagen.`,null])}
+  $('st').innerHTML=A.map((x,i)=>`<li><span class="ic">${x[0]}</span><span class="tx">${x[1]}${x[2]?`<small>${x[2]}</small>`:''}${x[3]?`<button class="act sec" data-a="${i}">${x[3]}</button>`:''}</span></li>`).join('')||'<li class="empty">Alles im Griff.</li>';
+  $('st').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{A[+b.dataset.a][4]();save();draw()})}
 
 /* ---------- Ein Feld für alles ---------- */
 const DAYS={heute:0,morgen:1,übermorgen:2},WDN=['so','mo','di','mi','do','fr','sa'];
