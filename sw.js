@@ -1,4 +1,4 @@
-const C='meintag-v25';const A=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./core.js','./ext.js','./ext2.js','./ext3.js','./ext4.js','./ext5.js','./ext6.js','./ext7.js','./ext8.js','./ext9.js','./ext10.js','./ext11.js','./minimal.css','./theme.css'];
+const C='meintag-v26';const A=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./core.js','./ext.js','./ext2.js','./ext3.js','./ext4.js','./ext5.js','./ext6.js','./ext7.js','./ext8.js','./ext9.js','./ext10.js','./ext11.js','./minimal.css','./theme.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
