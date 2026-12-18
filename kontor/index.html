@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Kontor</title>
-<meta name="claude:search" content="Kontor ist ein dunkles, edles Shop- und Trading-Dashboard, das über den Tag simulierte Bestellungen, Werbekosten, Retouren und Trades eines erfundenen Onlineshops bucht. Zeitraum Heute, 7 oder 30 Tage, Kennzahlenkarten mit Sparklines, Gewinnkurve, Transaktionstabelle mit Suche und Detailansicht pro Buchung, Analysen nach Uhrzeit, Produkten, Städten und Zahlungsarten sowie Monatskalender. Als Desktop-App mit Mitteilungen bei neuen Buchungen.">
+<meta name="claude:search" content="Kontor ist ein dunkles, edles Shop- und Trading-Dashboard, das über den Tag simulierte Bestellungen, Werbekosten, Retouren und Trades eines erfundenen Onlineshops bucht. Zeitraum Heute, 7 oder 30 Tage, Kennzahlenkarten mit Sparklines, auf dem Handy mit Tab-Leiste unten, Gewinnkurve, Transaktionstabelle mit Suche und Detailansicht pro Buchung, Analysen nach Uhrzeit, Produkten, Städten und Zahlungsarten sowie Monatskalender. Als Desktop-App mit Mitteilungen bei neuen Buchungen.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#080b0d;--side:#0b0f12;--card:#0f1519;--card2:#131b20;--ink:#e8eef0;--mut:#8495a0;--line:#1b252b;--acc:#5fd1b6;--acc2:rgb(95 209 182/.1);--pos:#4ade80;--neg:#f87171}
@@ -41,7 +41,7 @@ nav svg{width:18px;height:18px;flex:none}
 .store{margin-top:auto;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;background:var(--card)}
 .store b{display:flex;align-items:center;gap:8px;font-size:14px}.store b i{width:8px;height:8px;border-radius:50%;background:var(--pos);box-shadow:0 0 8px var(--pos)}
 #app{display:none;width:100%;margin-top:10px;background:var(--acc);color:#04211b;border-color:var(--acc);font-weight:600}
-@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:sticky;height:auto;padding-top:calc(8px + env(safe-area-inset-top))!important;flex-direction:row;align-items:center;padding:8px 12px;z-index:5;overflow-x:auto;gap:10px;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex}nav a span{display:none}.store{display:none}}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 12px;z-index:5;overflow-x:auto;gap:10px;border-right:0;border-bottom:1px solid var(--line)}nav{display:flex}nav a span{display:none}.store{display:none}}
 </style>
 <div class="shell">
 <aside>
@@ -56,7 +56,7 @@ nav svg{width:18px;height:18px;flex:none}
   <div class="store"><b><i></i>Nordlicht Goods</b><span class="mut" id="storeSub">Shop & Depot · verbunden</span><button id="app"></button></div>
 </aside>
 
-<main style="padding:26px clamp(16px,3vw,34px) calc(34px + env(safe-area-inset-bottom));max-width:1340px;width:100%">
+<main style="padding:26px clamp(16px,3vw,34px) 34px;max-width:1340px;width:100%">
 <style>
 .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:22px}
 .ph h1{font-size:28px;font-weight:800;letter-spacing:-.03em;margin:2px 0 0;line-height:1.1}
@@ -194,6 +194,34 @@ footer{font-size:12px;color:var(--mut);margin-top:22px;display:flex;justify-cont
 </main>
 </div>
 
+<style>
+.tabbar{display:none}
+@media(max-width:900px){
+aside{display:none!important}
+main{padding:calc(14px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))!important}
+.ph{margin-bottom:16px}.ph h1{font-size:34px}.ph .tools{width:100%}.seg{flex:1}.seg button{flex:1}#csv{display:none}
+.kp{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kp .card:first-child{grid-column:1/-1}.kp .card:first-child b{font-size:38px}
+.kp b{font-size:20px}.kp .card:not(:first-child) svg{display:none}.kp .card:first-child svg{width:110px;height:44px}
+.card{padding:16px;border-radius:18px}
+.row,.row3{gap:10px;margin-top:10px}.kp+.row{margin-top:10px}
+#ch{height:210px}
+.tx thead{display:none}.tx td{padding:12px 4px}.tb{max-height:none}.tx .tools{width:100%}.flt{width:100%;overflow-x:auto}.flt button{flex:1;white-space:nowrap}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgb(11 15 18/.82);backdrop-filter:saturate(160%) blur(20px);-webkit-backdrop-filter:saturate(160%) blur(20px);border-top:1px solid var(--line);padding:6px 8px calc(4px + env(safe-area-inset-bottom))}
+.tabbar a{flex:1;display:grid;justify-items:center;gap:3px;font-size:10px;font-weight:500;color:var(--mut);padding:5px 0;min-height:48px}
+.tabbar a.on{color:var(--acc)}.tabbar svg{width:23px;height:23px}
+#dr .pn{top:auto;left:0;width:100%;max-height:88vh;border-radius:22px 22px 0 0;border-left:0;border-top:1px solid var(--line);padding-bottom:calc(24px + env(safe-area-inset-bottom));animation:up .3s ease-out}
+#dr .pn::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#2a3840;margin:-6px auto 16px}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+}
+</style>
+<div class="tabbar" id="tabbar">
+<a href="#uebersicht" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Übersicht</a>
+<a href="#transaktionen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Umsätze</a>
+<a href="#analysen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analysen</a>
+<a href="#berichte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Berichte</a>
+<a href="#einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Mehr</a>
+</div>
 <style>
 #dr{position:fixed;inset:0;z-index:20;display:none}
 #dr.open{display:block}
@@ -459,8 +487,8 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
   }
 })();
 
-const nav=[...document.querySelectorAll('nav a')];
-nav.forEach(a=>a.addEventListener('click',()=>{nav.forEach(x=>x.classList.toggle('on',x===a));if(a.hash==='#einstellungen')$('einstellungen').open=true}));
+const nav=[...document.querySelectorAll('nav a,#tabbar a')];
+nav.forEach(a=>a.addEventListener('click',()=>{nav.forEach(x=>x.classList.toggle('on',x.hash===a.hash));if(a.hash==='#einstellungen')$('einstellungen').open=true}));
 ['mode','min','max','from','to','prods','stocks','crypto'].forEach(k=>{const el=$(k);el.value=S[k];el.addEventListener('change',()=>{S[k]=['mode','prods','stocks','crypto'].includes(k)?el.value:+el.value||0;try{localStorage.setItem('larp-cfg',JSON.stringify(S))}catch(e){}shown=0;cache.clear();draw()})});
 $('per').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;per=+x.dataset.p;[...$('per').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
 $('flt').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;flt=x.dataset.f;[...$('flt').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
