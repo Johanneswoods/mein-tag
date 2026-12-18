@@ -277,7 +277,8 @@ const $=i=>document.getElementById(i);
 const eur=n=>n.toLocaleString('de-DE',{style:'currency',currency:'EUR'});
 const CAT=[['Leinen-Kissenbezug',34.9,11.2],['Keramik-Becher Set',39.9,12.5],['Wollschal Fjord',59,19.4],['Duftkerze Kiefer',24.9,6.8],['Lederetui',44.9,14.1],['Leinen-Tischläufer',29.9,9.1],['Eichenholz-Untersetzer',19.9,5.2],['Strickmütze Polar',27.9,8.4],['Glas-Karaffe',36.9,12.9],['Bettwäsche Leinen',119,42.5]];
 const C=['Berlin','Hamburg','München','Köln','Wien','Zürich','Leipzig','Graz','Bremen','Dresden','Freiburg','Salzburg','Frankfurt','Stuttgart','Nürnberg','Hannover'];
-const FN=['Lena','Jonas','Mia','Felix','Sophie','Lukas','Anna','Paul','Laura','Tim','Hannah','Ben','Julia','David','Marie','Elias','Sarah','Noah','Lea','Max'];
+const FN=['Sabine','Thomas','Katharina','Andreas','Julia','Michael','Anna','Stefan','Laura','Daniel','Christina','Markus','Lena','Tobias','Sandra','Florian','Melanie','Jan','Nicole','Sebastian','Hannah','Patrick','Lisa','Matthias','Sophie','Alexander','Verena','Philipp','Johanna','Martin','Claudia','Lukas','Petra','Jonas','Aylin','Mehmet','Elif','Can','Marija','Luca','Chiara','Niklas','Theresa','Simon','Franziska','David','Carina','Benedikt','Miriam','Kerstin'];
+const LN=['Müller','Schmidt','Schneider','Fischer','Weber','Meyer','Wagner','Becker','Schulz','Hoffmann','Koch','Bauer','Richter','Klein','Wolf','Schröder','Neumann','Schwarz','Zimmermann','Braun','Hofmann','Krüger','Hartmann','Lange','Werner','Krause','Lehmann','Huber','Gruber','Mayr','Steiner','Moser','Brunner','Keller','Frei','Baumann','Yılmaz','Kaya','Nowak','Kowalski','Petrović','Rossi','Vogel','Seidl','Lorenz','Berger','Graf','Kaiser','Fuchs','Engel'];
 const PMF=[['Karte',.015,.25,.42],['PayPal',.0249,.35,.3],['Klarna',.0299,.35,.16],['Apple Pay',.015,.25,.12]];
 const TK={NVDA:138,AAPL:232,TSLA:410,MSFT:445,AMD:125,META:610,'BTC/USD':96000,'ETH/USD':3400};
 const WS=[.6,.35,.2,.15,.15,.25,.5,.9,1.2,1.4,1.5,1.7,2.2,2,1.6,1.5,1.6,2,2.6,3.2,3.4,3,2.2,1.3];
@@ -311,7 +312,7 @@ function plan(d){
       for(let i=0;i<ni;i++){const c=CU[pickW(r,wP)],ex=items.find(x=>x[0]===c[0]);ex?ex[3]++:items.push([c[0],c[1],c[2],1])}
       const sb=r2(items.reduce((s,x)=>s+x[1]*x[3],0)),disc=r()<.12?r2(sb*.1):0,shipC=sb-disc<50?4.9:0,rev=r2(sb-disc+shipC);
       const pm=PMF[pickW(r,PMF.map(x=>x[3]))],fee=r2(rev*pm[1]+pm[2]),cogs=r2(items.reduce((s,x)=>s+x[2]*x[3],0)*1.2),v=r2(rev-fee-cogs-5.2);
-      const cust=FN[r()*FN.length|0]+' '+'ABDFGHKLMNPRSTW'[r()*15|0]+'.',ret=r()<.28,city=C[r()*C.length|0];
+      const cust=FN[r()*FN.length|0]+' '+LN[r()*LN.length|0],ret=r()<.28,city=C[r()*C.length|0];
       const det=[['Zwischensumme',eur(sb)]];if(disc)det.push(['Rabatt (WINTER10)','−'+eur(disc)]);
       det.push(['Versand berechnet',eur(shipC)],['Umsatz',eur(rev)],['Gebühr '+pm[0],'−'+eur(fee)],['Wareneinsatz','−'+eur(cogs)],['Versandlabel','−'+eur(5.2)]);
       ev.push({k:'o',min:t,v,rev,no,city,cust,ret,pm:pm[0],items,det,title:items.length>1?items[0][0]+' + '+(items.length-1)+' weitere':(items[0][3]>1?items[0][3]+'× ':'')+items[0][0],sub:'#NG'+no+' · '+cust+' · '+city});
@@ -501,7 +502,7 @@ function month(){
   $('cal').innerHTML=h;$('ms').textContent=eur(tot);$('ms').className='num'+(tot<0?' neg':'');
 }
 function code(){
-  $('code').textContent='function kontorHeute(){\nconst S='+JSON.stringify(S)+',CAT='+JSON.stringify(CAT)+',C='+JSON.stringify(C)+',FN='+JSON.stringify(FN)+',PMF='+JSON.stringify(PMF)+',TK='+JSON.stringify(TK)+',WS='+JSON.stringify(WS)+
+  $('code').textContent='function kontorHeute(){\nconst S='+JSON.stringify(S)+',CAT='+JSON.stringify(CAT)+',C='+JSON.stringify(C)+',FN='+JSON.stringify(FN)+',LN='+JSON.stringify(LN)+',PMF='+JSON.stringify(PMF)+',TK='+JSON.stringify(TK)+',WS='+JSON.stringify(WS)+
   ',pad='+pad+',key='+key+',r2='+r2+',hs='+hs+',eur='+eur+',L='+L+';\n'+rng+'\n'+pickW+'\n'+plan+
   '\nconst n=new Date(),t=n.getHours()*60+n.getMinutes()+n.getSeconds()/60;\nreturn r2(plan(n).ev.filter(e=>e.min<=t).reduce((s,e)=>s+e.v,0));\n}';
 }
