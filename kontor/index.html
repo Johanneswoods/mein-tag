@@ -184,6 +184,7 @@ footer{font-size:12px;color:var(--mut);margin-top:22px;display:flex;justify-cont
     <label class="full">Produkte, mit Komma getrennt<input id="prods"></label>
     <label>Aktien<input id="stocks"></label>
     <label>Krypto<input id="crypto"></label>
+    <label style="display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)"><input id="snd" type="checkbox" style="width:22px;min-height:22px;accent-color:#5fd1b6"> Ton bei neuem Verkauf</label>
   </form>
 </details>
 <details class="card"><summary>Code für „Mein Tag“</summary>
@@ -223,6 +224,18 @@ main{padding:calc(14px + env(safe-area-inset-top)) 16px calc(100px + env(safe-ar
 <a href="#einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Mehr</a>
 </div>
 <style>
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));z-index:30;width:min(400px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;
+background:rgb(28 36 40/.78);backdrop-filter:saturate(170%) blur(24px);-webkit-backdrop-filter:saturate(170%) blur(24px);border:1px solid rgb(255 255 255/.08);box-shadow:0 18px 50px rgb(0 0 0/.5);
+transform:translate(-50%,-140%);opacity:0;transition:transform .5s cubic-bezier(.2,1.2,.3,1),opacity .3s;cursor:pointer;color:var(--ink)}
+#toast.in{transform:translate(-50%,0);opacity:1}
+#toast .ic{width:40px;height:40px;border-radius:10px;flex:none}
+#toast .tx{flex:1;min-width:0}#toast .tx div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
+#toast b{display:block;font-size:15px;font-weight:600}#toast small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast .am{font:800 20px Manrope,sans-serif;color:var(--pos);letter-spacing:-.02em;text-shadow:0 0 18px rgb(74 222 128/.35);white-space:nowrap}
+</style>
+<div id="toast" role="status" aria-live="polite"><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="url(#lg)"/><path d="M7 19l5-5 3 3 6-7" stroke="#04211b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tx"><div><span>Kontor</span><span>jetzt</span></div><b id="tsT">Neuer Verkauf</b><small id="tsS"></small></div><span class="am" id="tsB"></span></div>
+<style>
 #dr{position:fixed;inset:0;z-index:20;display:none}
 #dr.open{display:block}
 #dr .bk{position:absolute;inset:0;background:rgb(0 0 0/.55);backdrop-filter:blur(2px)}
@@ -254,7 +267,7 @@ const PMF=[['Karte',.015,.25,.42],['PayPal',.0249,.35,.3],['Klarna',.0299,.35,.1
 const TK={NVDA:138,AAPL:232,TSLA:410,MSFT:445,AMD:125,META:610,'BTC/USD':96000,'ETH/USD':3400};
 const WS=[.6,.35,.2,.15,.15,.25,.5,.9,1.2,1.4,1.5,1.7,2.2,2,1.6,1.5,1.6,2,2.6,3.2,3.4,3,2.2,1.3];
 const L=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
-let S={mode:'shop',min:80,max:350,from:7,to:23,prods:CAT.map(c=>c[0]).join(', '),stocks:'NVDA, AAPL, TSLA, MSFT, AMD, META',crypto:'BTC/USD, ETH/USD'},per=1,mOff=0,shown=0,flt='',q='',dk=null,A=[],B=[],geo=null,cur=[];
+let S={mode:'shop',min:80,max:350,from:7,to:23,prods:CAT.map(c=>c[0]).join(', '),stocks:'NVDA, AAPL, TSLA, MSFT, AMD, META',crypto:'BTC/USD, ETH/USD',snd:true},per=1,mOff=0,shown=0,flt='',q='',dk=null,A=[],B=[],geo=null,cur=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem('larp-cfg')||'{}'))}catch(e){}
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -432,12 +445,13 @@ function openD(e){
 }
 const closeD=()=>$('dr').classList.remove('open');
 $('bk').addEventListener("click",closeD);$('dx').addEventListener("click",closeD);addEventListener('keydown',e=>{if(e.key==="Escape")closeD()});
+$('toast').addEventListener('click',()=>{$('toast').classList.remove('in');location.hash='#transaktionen'});
 $('feed').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(r)openD(cur[+r.dataset.i])});
 $('feed').addEventListener('keydown',e=>{const r=e.target.closest('tr[data-i]');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openD(cur[+r.dataset.i])}});
 
 function draw(){
   const n=new Date(),t=nowMin(),today=dayEv(n,t);
-  const fresh=shown?today.length-shown:0;if(fresh>0)today.slice(-fresh).forEach(notify);shown=today.length;
+  const fresh=shown?today.length-shown:0;if(fresh>0)notifyBatch(today.slice(-fresh));shown=today.length;
   const ev=range(0,per,t),prev=per===1?dayEv(ago(1),t):range(per,per,null);
   kpis(ev,prev,t);chart(t);side(ev,t);feed(ev,fresh);analysis(ev);month();code();
   $('upd').textContent='Live · '+n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' · '+pad(n.getHours())+':'+pad(n.getMinutes());
@@ -460,15 +474,28 @@ function code(){
 }
 
 // Desktop-App: Mitteilungen, Menüleiste, Dock
-function notify(e){
-  if(e.k!=='o')return;const body='Neuer Verkauf  +'+eur(e.rev);
-  if(dk?.notification){dk.notification.show({body}).catch(()=>{});return}
-  if(swr&&'Notification' in window&&Notification.permission==='granted')swr.showNotification('Kontor',{body,icon:'icon-192.png',badge:'icon-192.png',tag:'v'+e.no}).catch(()=>{});
+// Verkaufs-Mitteilungen: im Vordergrund eigenes Banner mit Ton, sonst System-Mitteilung
+function sysNotify(title,body){
+  if(dk?.notification){dk.notification.show({body:title+'  '+body}).catch(()=>{});return}
+  if(swr&&'Notification' in window&&Notification.permission==='granted')swr.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:'kontor-sale',renotify:true}).catch(()=>{});
 }
 let swr=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>{swr=r;nb()}).catch(()=>{});
 function nb(){const b=$('nt');if(!('Notification' in window)||Notification.permission!=='default'){b.style.display='none';return}
   b.style.display='';b.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}nb();if(Notification.permission==='granted')swr?.showNotification('Kontor',{body:'Mitteilungen sind aktiv',icon:'icon-192.png'})}}
+let ac=null,tt=0;
+function chaChing(){if(!S.snd)return;try{ac=ac||new AudioContext();const t0=ac.currentTime;
+  [[1568,0,.5],[2093,.09,.9],[3136,.09,.35]].forEach(([f,d,len])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.16,t0+d+.008);g.gain.exponentialRampToValueAtTime(.0005,t0+d+len);o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+len)})}catch(e){}}
+addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
+function notifyBatch(list){
+  const o=list.filter(e=>e.k==='o');if(!o.length)return;
+  const sum=o.reduce((s,e)=>s+e.rev,0),title=o.length>1?o.length+' neue Verkäufe':'Neuer Verkauf',body='+'+eur(sum);
+  if(document.visibilityState==='visible'&&document.hasFocus()){
+    $('tsT').textContent=title;$('tsB').textContent=body;$('tsS').textContent=o.length>1?'Letzter: '+o[o.length-1].title:o[0].title;
+    const t=$('toast');t.classList.remove('in');void t.offsetWidth;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('in'),4800);chaChing();
+  }else sysNotify(title,body);
+}
 function tray(sum){if(dk?.tray)dk.tray.set({title:eur(sum),toolTip:'Nettogewinn heute',click:()=>dk.window.show().catch(()=>{})}).catch(()=>{})}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#7fe3cb');g.addColorStop(1,'#2a9d86');x.fillStyle=g;x.beginPath();x.roundRect(0,0,256,256,60);x.fill();x.strokeStyle='#04211b';x.lineWidth=24;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(64,174);x.lineTo(110,128);x.lineTo(138,156);x.lineTo(194,92);x.stroke();return c.toDataURL('image/png')}
 (async()=>{
@@ -490,6 +517,7 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
 const nav=[...document.querySelectorAll('nav a,#tabbar a')];
 nav.forEach(a=>a.addEventListener('click',()=>{nav.forEach(x=>x.classList.toggle('on',x.hash===a.hash));if(a.hash==='#einstellungen')$('einstellungen').open=true}));
 ['mode','min','max','from','to','prods','stocks','crypto'].forEach(k=>{const el=$(k);el.value=S[k];el.addEventListener('change',()=>{S[k]=['mode','prods','stocks','crypto'].includes(k)?el.value:+el.value||0;try{localStorage.setItem('larp-cfg',JSON.stringify(S))}catch(e){}shown=0;cache.clear();draw()})});
+$('snd').checked=!!S.snd;$('snd').addEventListener('change',e=>{S.snd=e.target.checked;try{localStorage.setItem('larp-cfg',JSON.stringify(S))}catch(x){}if(S.snd)chaChing()});
 $('per').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;per=+x.dataset.p;[...$('per').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
 $('flt').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;flt=x.dataset.f;[...$('flt').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();feed(range(0,per,nowMin()),0)});
