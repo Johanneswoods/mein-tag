@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Kontor</title>
-<meta name="claude:search" content="Kontor ist ein dunkles, edles Shop- und Trading-Dashboard, das über den Tag simulierte Bestellungen, Werbekosten, Retouren und Trades eines erfundenen Onlineshops bucht. Zeitraum Heute, 7 oder 30 Tage, Kennzahlenkarten mit Sparklines, auf dem Handy mit Tab-Leiste unten, Gewinnkurve, Transaktionstabelle mit Suche und Detailansicht pro Buchung, Analysen nach Uhrzeit, Produkten, Städten und Zahlungsarten sowie Monatskalender. Als Desktop-App mit Mitteilungen bei neuen Buchungen.">
+<meta name="claude:search" content="Kontor ist ein dunkles, edles Shop- und Trading-Dashboard, das über den Tag simulierte Bestellungen, Werbekosten, Retouren und Trades eines erfundenen Onlineshops bucht. Zeitraum Heute, 7 oder 30 Tage, Kennzahlenkarten mit Sparklines, Serie, Guthaben mit Auszahlung, Rekorden, auf dem Handy mit Tab-Leiste unten, Gewinnkurve, Transaktionstabelle mit Suche und Detailansicht pro Buchung, Analysen nach Uhrzeit, Produkten, Städten und Zahlungsarten sowie Monatskalender. Als Desktop-App mit Mitteilungen bei neuen Buchungen.">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#080b0d;--side:#0b0f12;--card:#0f1519;--card2:#131b20;--ink:#e8eef0;--mut:#8495a0;--line:#1b252b;--acc:#5fd1b6;--acc2:rgb(95 209 182/.1);--pos:#4ade80;--neg:#f87171}
@@ -85,6 +85,18 @@ nav svg{width:18px;height:18px;flex:none}
   </div>
 </div>
 <section class="kp" id="kp"></section>
+<style>
+.kp .card.flash{animation:fl 1.4s ease-out}
+@keyframes fl{0%{box-shadow:0 0 0 1px var(--pos),0 0 40px rgb(74 222 128/.35)}100%{box-shadow:0 0 0 0 transparent}}
+.kp .sub{font-size:12px;color:var(--mut);margin-top:6px}
+.hi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.hi .card{display:flex;gap:14px;align-items:center;padding:14px 16px}
+.hi .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--acc2);color:var(--acc)}
+.hi .ic svg{width:22px;height:22px}.hi .ic.f{background:rgb(251 146 60/.12);color:#fb923c}.hi .ic.g{background:rgb(250 204 21/.1);color:#facc15}
+.hi b{display:block;font:800 19px/1.2 Manrope,sans-serif;letter-spacing:-.02em}.hi span{font-size:12px;color:var(--mut)}
+@media(max-width:900px){.hi{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:80%;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin-top:10px;scrollbar-width:none}.hi::-webkit-scrollbar{display:none}.hi .card{scroll-snap-align:start}}
+</style>
+<section class="hi" id="hi" aria-label="Highlights"></section>
 
 <style>
 .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-top:14px}
@@ -179,6 +191,7 @@ footer{font-size:12px;color:var(--mut);margin-top:22px;display:flex;justify-cont
     <label>Quelle<select id="mode"><option value="shop">E-Commerce</option><option value="trade">Trading</option><option value="mix">E-Commerce + Trading</option></select></label>
     <label>Tagesziel min (€)<input id="min" type="number" min="1" value="80"></label>
     <label>Tagesziel max (€)<input id="max" type="number" min="1" value="350"></label>
+    <label>Tagesziel Anzeige (€)<input id="ziel" type="number" min="1" value="150"></label>
     <label>Aktiv ab (Uhr)<input id="from" type="number" min="0" max="23" value="7"></label>
     <label>Aktiv bis (Uhr)<input id="to" type="number" min="1" max="24" value="23"></label>
     <label class="full">Produkte, mit Komma getrennt<input id="prods"></label>
@@ -231,10 +244,12 @@ transform:translate(-50%,-140%);opacity:0;transition:transform .5s cubic-bezier(
 #toast .ic{width:40px;height:40px;border-radius:10px;flex:none}
 #toast .tx{flex:1;min-width:0}#toast .tx div{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mut)}
 #toast b{display:block;font-size:15px;font-weight:600}#toast small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast .pg{height:3px;background:rgb(255 255 255/.1);border-radius:2px;margin-top:7px;overflow:hidden}#toast .pg i{display:block;height:100%;width:0;background:var(--acc);transition:width .9s .3s}
+#toast.gold .am{color:#facc15;text-shadow:0 0 18px rgb(250 204 21/.4)}
 #toast .am{font:800 20px Manrope,sans-serif;color:var(--pos);letter-spacing:-.02em;text-shadow:0 0 18px rgb(74 222 128/.35);white-space:nowrap}
 </style>
 <div id="toast" role="status" aria-live="polite"><svg class="ic" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="url(#lg)"/><path d="M7 19l5-5 3 3 6-7" stroke="#04211b" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<div class="tx"><div><span>Kontor</span><span>jetzt</span></div><b id="tsT">Neuer Verkauf</b><small id="tsS"></small></div><span class="am" id="tsB"></span></div>
+<div class="tx"><div><span>Kontor</span><span>jetzt</span></div><b id="tsT">Neuer Verkauf</b><small id="tsS"></small><div class="pg"><i id="tsP"></i></div></div><span class="am" id="tsB"></span></div>
 <style>
 #dr{position:fixed;inset:0;z-index:20;display:none}
 #dr.open{display:block}
@@ -267,7 +282,7 @@ const PMF=[['Karte',.015,.25,.42],['PayPal',.0249,.35,.3],['Klarna',.0299,.35,.1
 const TK={NVDA:138,AAPL:232,TSLA:410,MSFT:445,AMD:125,META:610,'BTC/USD':96000,'ETH/USD':3400};
 const WS=[.6,.35,.2,.15,.15,.25,.5,.9,1.2,1.4,1.5,1.7,2.2,2,1.6,1.5,1.6,2,2.6,3.2,3.4,3,2.2,1.3];
 const L=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
-let S={mode:'shop',min:80,max:350,from:7,to:23,prods:CAT.map(c=>c[0]).join(', '),stocks:'NVDA, AAPL, TSLA, MSFT, AMD, META',crypto:'BTC/USD, ETH/USD',snd:true},per=1,mOff=0,shown=0,flt='',q='',dk=null,A=[],B=[],geo=null,cur=[];
+let S={mode:'shop',min:80,max:350,from:7,to:23,prods:CAT.map(c=>c[0]).join(', '),stocks:'NVDA, AAPL, TSLA, MSFT, AMD, META',crypto:'BTC/USD, ETH/USD',snd:true,ziel:150},per=1,lastG=null,mOff=0,shown=0,flt='',q='',dk=null,A=[],B=[],geo=null,cur=[];
 try{Object.assign(S,JSON.parse(localStorage.getItem('larp-cfg')||'{}'))}catch(e){}
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -343,8 +358,12 @@ function kpis(now,prev,t){
   const tr=S.mode==='trade',K=tr?[['g','Nettogewinn',eur],['n','Trades',String],['w','Trefferquote',v=>Math.round(v)+' %'],['vol','Handelsvolumen',eur]]
     :[['g','Nettogewinn',eur],['u','Umsatz',eur],['o','Bestellungen',String],['a','Ø Warenkorb',eur]];
   const sp=per===1?[6,5,4,3,2,1,0].map(i=>dayEv(ago(i),i?null:t)):Array.from({length:per},(_,j)=>dayEv(ago(per-1-j),per-1-j?null:t));
-  $('kp').innerHTML=K.map(([k,l,fm])=>{const v=M[k](now),y=M[k](prev);
-    return`<div class="card"><span class="mut">${l}</span><div class="r"><div><b class="${k==='g'&&v<0?'neg':''}">${fm(v)}</b><div style="margin-top:6px">${dl(v,y)} <span class="mut" style="font-size:12px">${per===1?'ggü. gestern':'ggü. Vorperiode'}</span></div></div>${spark(sp.map(M[k]))}</div></div>`}).join('');
+  const tdy=dayEv(ago(0),t).filter(e=>e.k==='o'||e.k==='t'),ls=tdy[tdy.length-1];
+  $('kp').innerHTML=K.map(([k,l,fm],ix)=>{const v=M[k](now),y=M[k](prev);
+    return`<div class="card"><span class="mut">${l}</span><div class="r"><div><b class="${k==='g'&&v<0?'neg':''}">${fm(v)}</b><div style="margin-top:6px">${dl(v,y)} <span class="mut" style="font-size:12px">${per===1?'ggü. gestern':'ggü. Vorperiode'}</span></div></div>${spark(sp.map(M[k]))}</div>${ix===0&&per===1?`<div class="sub">${ls?'Letzter '+(ls.k==='o'?'Verkauf':'Trade')+' vor '+Math.max(1,Math.round(t-ls.min))+' min':'Heute noch kein Verkauf'} · ${Math.round(Math.max(0,M.g(now)/(+S.ziel||150)*100))} % vom Ziel</div>`:''}</div>`}).join('');
+  const b0=$('kp').querySelector('b'),gN=M.g(now);
+  if(b0&&lastG!=null&&gN>lastG+.001){const st=performance.now(),f0=lastG,stp=x=>{const q=Math.min(1,(x-st)/1000),e=1-Math.pow(1-q,3);b0.textContent=eur(f0+(gN-f0)*e);if(q<1)requestAnimationFrame(stp)};b0.textContent=eur(f0);requestAnimationFrame(stp);b0.closest('.card').classList.add('flash')}
+  lastG=gN;
 }
 function chart(t){
   const svg=$('ch'),W=svg.clientWidth||600,H=280,pl=4,pr=66,pt=14,pb=26;
@@ -391,15 +410,29 @@ const bars=(id,arr,fm,sub)=>{const mx=Math.max(...arr.map(x=>Math.abs(x[1])),1);
 const agg=(ev,f)=>{const m={};ev.forEach(e=>f(e,(k,v,c)=>{m[k]=m[k]||[k,0,0];m[k][1]+=v;m[k][2]+=c||0}));return Object.values(m).sort((x,y)=>y[1]-x[1])};
 
 function side(ev,t){
-  const n=new Date(),p=planC(n),sum=sumOf(dayEv(n,t)),gp=Math.max(0,sum/p.goal*100);
+  const n=new Date(),Z=+S.ziel||150,sum=sumOf(dayEv(n,t)),gp=Math.max(0,sum/Z*100);
   $('ring').setAttribute('stroke-dasharray',(Math.min(100,gp)*2.639).toFixed(1)+' 264');$('ringT').textContent=Math.round(gp)+'%';
-  $('goal').textContent=eur(p.goal);$('goalr').textContent=sum<p.goal?'noch '+eur(p.goal-sum):'Ziel erreicht';
+  $('goal').textContent=eur(Z);$('goalr').textContent=sum<Z?'noch '+eur(Z-sum):'Ziel erreicht · +'+eur(sum-Z);
   const u=M.u(ev),ads=Math.abs(sumOf(ev.filter(e=>e.k==='a'))),o=M.o(ev),rf=ev.filter(e=>e.k==='r').length,st=ev.filter(e=>e.k==='o'&&e.ret).length;
   const R=[];
   if(S.mode!=='trade')R.push(['Marge (netto)',pct(M.g(ev.filter(e=>e.k!=='t'))/u*100)],['Werbekosten',eur(ads)],['ROAS',ads?(u/ads).toFixed(2).replace('.',',')+'×':'–'],['Retourenquote',pct(rf/Math.max(1,o)*100)],['Stammkunden',pct(st/Math.max(1,o)*100)]);
   if(S.mode!=='shop')R.push(['Trefferquote',Math.round(M.w(ev))+' %'],['Ø pro Trade',eur(M.n(ev)?sumOf(ev.filter(e=>e.k==='t'))/M.n(ev):0)]);
   $('mlh').textContent='Kennzahlen · '+(per===1?'heute':per+' Tage');
   $('ml').innerHTML=R.map(x=>`<div><span class="mut">${x[0]}</span><b>${x[1]}</b></div>`).join('');
+}
+function hiDraw(t){
+  const Z=+S.ziel||150,n=new Date(),ds=i=>sumOf(dayEv(ago(i),i?null:t)),td=ds(0);
+  let st=td>=Z?1:0;for(let i=1;i<366&&ds(i)>=Z;i++)st++;
+  const dow=(n.getDay()+6)%7;let bal=0,lw=0;for(let i=0;i<=dow;i++)bal+=ds(i);for(let i=dow+1;i<=dow+7;i++)lw+=ds(i);
+  const nx=new Date(n);nx.setDate(n.getDate()+7-dow);
+  let best=-1e9,bd=null;for(let i=1;i<=90;i++){const v=ds(i);if(v>best){best=v;bd=ago(i)}}
+  const fl='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.6 5 10.2A5 5 0 0 1 12 17a5 5 0 0 1-5-4.8c0-2 1-3.2 2-4.2.2 1.6 1 2.6 2 3 0-3.2.5-6 1-9zm0 22a7 7 0 0 1-7-7h2a5 5 0 0 0 10 0h2a7 7 0 0 1-7 7z"/></svg>';
+  const wl='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M2 10h20M16 15h2"/></svg>';
+  const tr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></svg>';
+  const H=[[fl,'f',st?st+(st===1?' Tag':' Tage')+' in Folge':'Neue Serie',td>=Z?'Tagesziel von '+eur(Z)+' erreicht':'Heute noch '+eur(Math.max(0,Z-td))+' bis zum Ziel'],
+    [wl,'',eur(bal),'Guthaben · Auszahlung '+nx.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})+(lw?' · zuletzt '+eur(lw):'')],
+    [tr,'g',td>best?'Neuer Rekord':eur(best),td>best?'Heute ist dein bester Tag seit 90 Tagen':'Bester Tag · '+bd.toLocaleDateString('de-DE',{day:'numeric',month:'long'})]];
+  $('hi').innerHTML=H.map(x=>`<div class="card"><div class="ic ${x[1]}">${x[0]}</div><div><b>${x[2]}</b><span>${x[3]}</span></div></div>`).join('');
 }
 function analysis(ev){
   const tr=S.mode==='trade',h=Array(24).fill(0);ev.forEach(e=>{if(tr?e.k==='t':e.k==='o')h[e.min/60|0]++});
@@ -453,7 +486,7 @@ function draw(){
   const n=new Date(),t=nowMin(),today=dayEv(n,t);
   const fresh=shown?today.length-shown:0;if(fresh>0)notifyBatch(today.slice(-fresh));shown=today.length;
   const ev=range(0,per,t),prev=per===1?dayEv(ago(1),t):range(per,per,null);
-  kpis(ev,prev,t);chart(t);side(ev,t);feed(ev,fresh);analysis(ev);month();code();
+  kpis(ev,prev,t);hiDraw(t);chart(t);side(ev,t);feed(ev,fresh);analysis(ev);month();code();
   $('upd').textContent='Live · '+n.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})+' · '+pad(n.getHours())+':'+pad(n.getMinutes());
   $('stand').textContent='Stand '+n.toLocaleTimeString('de-DE');tray(sumOf(today));
 }
@@ -488,13 +521,19 @@ function chaChing(){if(!S.snd)return;try{ac=ac||new AudioContext();const t0=ac.c
   [[1568,0,.5],[2093,.09,.9],[3136,.09,.35]].forEach(([f,d,len])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.16,t0+d+.008);g.gain.exponentialRampToValueAtTime(.0005,t0+d+len);o.connect(g).connect(ac.destination);o.start(t0+d);o.stop(t0+d+len)})}catch(e){}}
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}},{once:true});
+function toastShow(title,sub,amt,gold,pg){
+  $('tsT').textContent=title;$('tsS').textContent=sub;$('tsB').textContent=amt;const t=$('toast');t.classList.toggle('gold',!!gold);
+  $('tsP').style.width='0';t.classList.remove('in');void t.offsetWidth;t.classList.add('in');requestAnimationFrame(()=>$('tsP').style.width=Math.min(100,pg)+'%');
+  clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('in'),5200);chaChing();
+}
 function notifyBatch(list){
-  const o=list.filter(e=>e.k==='o');if(!o.length)return;
-  const sum=o.reduce((s,e)=>s+e.rev,0),title=o.length>1?o.length+' neue Verkäufe':'Neuer Verkauf',body='+'+eur(sum);
-  if(document.visibilityState==='visible'&&document.hasFocus()){
-    $('tsT').textContent=title;$('tsB').textContent=body;$('tsS').textContent=o.length>1?'Letzter: '+o[o.length-1].title:o[0].title;
-    const t=$('toast');t.classList.remove('in');void t.offsetWidth;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('in'),4800);chaChing();
-  }else sysNotify(title,body);
+  const o=list.filter(e=>e.k==='o'),t=nowMin(),Z=+S.ziel||150,now=sumOf(dayEv(ago(0),t)),before=now-sumOf(list),pg=Math.max(0,now/Z*100);
+  const vis=document.visibilityState==='visible'&&document.hasFocus(),Q=[];
+  if(o.length){const sum=o.reduce((s,e)=>s+e.rev,0);Q.push([o.length>1?o.length+' neue Verkäufe':'Neuer Verkauf',(o.length>1?'Zuletzt: ':'')+o[o.length-1].title+' · '+Math.round(pg)+' % vom Tagesziel','+'+eur(sum),0])}
+  if(before<Z&&now>=Z)Q.push(['Tagesziel erreicht',eur(now)+' Nettogewinn heute',eur(Z),1]);
+  let best=-1e9;for(let i=1;i<=90;i++)best=Math.max(best,sumOf(planC(ago(i)).ev));
+  if(before<=best&&now>best)Q.push(['Neuer Rekordtag','Bester Tag der letzten 90 Tage',eur(now),1]);
+  Q.forEach((q,k)=>setTimeout(()=>vis?toastShow(q[0],q[1],q[2],q[3],pg):sysNotify(q[0],q[3]?q[1]:q[2]),k*5600));
 }
 function tray(sum){if(dk?.tray)dk.tray.set({title:eur(sum),toolTip:'Nettogewinn heute',click:()=>dk.window.show().catch(()=>{})}).catch(()=>{})}
 function icon(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#7fe3cb');g.addColorStop(1,'#2a9d86');x.fillStyle=g;x.beginPath();x.roundRect(0,0,256,256,60);x.fill();x.strokeStyle='#04211b';x.lineWidth=24;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(64,174);x.lineTo(110,128);x.lineTo(138,156);x.lineTo(194,92);x.stroke();return c.toDataURL('image/png')}
@@ -516,9 +555,9 @@ function icon(){const c=document.createElement('canvas');c.width=c.height=256;co
 
 const nav=[...document.querySelectorAll('nav a,#tabbar a')];
 nav.forEach(a=>a.addEventListener('click',()=>{nav.forEach(x=>x.classList.toggle('on',x.hash===a.hash));if(a.hash==='#einstellungen')$('einstellungen').open=true}));
-['mode','min','max','from','to','prods','stocks','crypto'].forEach(k=>{const el=$(k);el.value=S[k];el.addEventListener('change',()=>{S[k]=['mode','prods','stocks','crypto'].includes(k)?el.value:+el.value||0;try{localStorage.setItem('larp-cfg',JSON.stringify(S))}catch(e){}shown=0;cache.clear();draw()})});
+['mode','min','max','ziel','from','to','prods','stocks','crypto'].forEach(k=>{const el=$(k);el.value=S[k];el.addEventListener('change',()=>{S[k]=['mode','prods','stocks','crypto'].includes(k)?el.value:+el.value||0;try{localStorage.setItem('larp-cfg',JSON.stringify(S))}catch(e){}shown=0;lastG=null;cache.clear();draw()})});
 $('snd').checked=!!S.snd;$('snd').addEventListener('change',e=>{S.snd=e.target.checked;try{localStorage.setItem('larp-cfg',JSON.stringify(S))}catch(x){}if(S.snd)chaChing()});
-$('per').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;per=+x.dataset.p;[...$('per').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
+$('per').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;per=+x.dataset.p;lastG=null;[...$('per').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
 $('flt').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;flt=x.dataset.f;[...$('flt').children].forEach(y=>y.setAttribute('aria-pressed',y===x));draw()});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();feed(range(0,per,nowMin()),0)});
 $('mp').addEventListener('click',()=>{mOff--;month()});$('mn').addEventListener('click',()=>{if(mOff<0)mOff++;month()});
